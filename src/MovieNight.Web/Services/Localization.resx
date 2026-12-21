@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Brand" xml:space="preserve">
+    <value>MovieNight</value>
+  </data>
+  <data name="Nav_Catalog" xml:space="preserve">
+    <value>Каталог</value>
+  </data>
+  <data name="Nav_Lists" xml:space="preserve">
+    <value>Мои списки</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Поиск фильмов, музыки, видео…</value>
+  </data>
+  <data name="Search_Button" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="Hero_Title" xml:space="preserve">
+    <value>Ваш вечер начинается здесь</value>
+  </data>
+  <data name="Hero_Subtitle" xml:space="preserve">
+    <value>Фильмы, музыка и видео в одном трекере: ведите списки, ставьте оценки, планируйте.</value>
+  </data>
+  <data name="Hero_CTA" xml:space="preserve">
+    <value>В каталог</value>
+  </data>
+  <data name="Section_Top" xml:space="preserve">
+    <value>Популярно сейчас</value>
+  </data>
+  <data name="Service_Unavailable" xml:space="preserve">
+    <value>Сервис недоступен</value>
+  </data>
+  <data name="Service_Unavailable_Text" xml:space="preserve">
+    <value>Сервис каталога не отвечает. Попробуйте чуть позже.</value>
+  </data>
+  <data name="Try_Again" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="Results_Count" xml:space="preserve">
+    <value>Найдено: {0}</value>
+  </data>
+  <data name="Filter_All" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="Filter_Movie" xml:space="preserve">
+    <value>Фильмы</value>
+  </data>
+  <data name="Filter_Music" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="Filter_Video" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+  <data name="Sort_Popular" xml:space="preserve">
+    <value>Популярные</value>
+  </data>
+  <data name="Sort_Rating" xml:space="preserve">
+    <value>По рейтингу</value>
+  </data>
+  <data name="Sort_Title" xml:space="preserve">
+    <value>По названию</value>
+  </data>
+  <data name="Sort_Year" xml:space="preserve">
+    <value>По году</value>
+  </data>
+  <data name="Empty_Title" xml:space="preserve">
+    <value>Ничего не найдено</value>
+  </data>
+  <data name="Empty_Text" xml:space="preserve">
+    <value>Под ваши фильтры ничего не подошло. Попробуйте изменить запрос.</value>
+  </data>
+  <data name="Btn_Search" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="Btn_Reset" xml:space="preserve">
+    <value>Сбросить фильтры</value>
+  </data>
+  <data name="Btn_MarkWatched" xml:space="preserve">
+    <value>Отметить просмотренным</value>
+  </data>
+  <data name="Btn_Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Status_Planned" xml:space="preserve">
+    <value>Запланировано</value>
+  </data>
+  <data name="Status_Watching" xml:space="preserve">
+    <value>Смотрю</value>
+  </data>
+  <data name="Status_Watched" xml:space="preserve">
+    <value>Просмотрено</value>
+  </data>
+  <data name="Status_Dropped" xml:space="preserve">
+    <value>Брошено</value>
+  </data>
+  <data name="Lists_Title" xml:space="preserve">
+    <value>Мои списки</value>
+  </data>
+  <data name="Lists_Totals" xml:space="preserve">
+    <value>Всего записей: {0}</value>
+  </data>
+  <data name="Lists_Empty_Title" xml:space="preserve">
+    <value>Списки пусты</value>
+  </data>
+  <data name="Lists_Empty_Text" xml:space="preserve">
+    <value>Добавьте что-нибудь из каталога, чтобы спланировать, что посмотреть или послушать.</value>
+  </data>
+  <data name="NotFound_Title" xml:space="preserve">
+    <value>Не найдено</value>
+  </data>
+  <data name="NotFound_Text" xml:space="preserve">
+    <value>Такой записи нет или она была удалена.</value>
+  </data>
+    <data name="Type_Movie" xml:space="preserve">
+    <value>Фильм</value>
+  </data>
+  <data name="Type_Music" xml:space="preserve">
+    <value>Музыка</value>
+  </data>
+  <data name="Type_Video" xml:space="preserve">
+    <value>Видео</value>
+  </data>
+</root>

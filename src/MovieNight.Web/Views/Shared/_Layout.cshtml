@@ -1,0 +1,41 @@
+@{
+    var path = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
+    var returnUrl = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
+}
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@L("Brand")</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="logo" href="/"><span class="logo-mark">◉</span> @L("Brand")</a>
+        <nav class="nav">
+            <a href="/Catalog" class="@(path.StartsWith("/catalog") ? "active" : "")">@L("Nav_Catalog")</a>
+            <a href="/Lists" class="@(path.StartsWith("/lists") ? "active" : "")">@L("Nav_Lists")</a>
+        </nav>
+        <form class="search" action="/Catalog" method="get">
+            <input type="search" name="q" value="@Context.Request.Query["q"]"
+                   placeholder="@L("Search_Placeholder")" />
+            <button type="submit">@L("Search_Button")</button>
+        </form>
+
+        <div class="lang">
+            <a href="/Home/SetLanguage?culture=ru&returnUrl=@returnUrl">RU</a>
+            <span class="lang-sep">|</span>
+            <a href="/Home/SetLanguage?culture=en&returnUrl=@returnUrl">EN</a>
+        </div>
+    </header>
+
+    <main class="content">
+        @RenderBody()
+    </main>
+    <div>CULT=@System.Globalization.CultureInfo.CurrentUICulture.Name</div>
+    <footer class="footer">
+        <span>@L("Brand") · 2026</span>
+    </footer>
+</body>
+</html>

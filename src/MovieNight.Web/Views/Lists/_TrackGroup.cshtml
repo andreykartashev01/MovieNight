@@ -1,0 +1,39 @@
+﻿@model (List<MovieNight.Web.Models.TrackVM> Items, string Title)
+
+@if (Model.Items.Count > 0)
+{
+    <h2 class="group-title">@Model.Title <span class="group-count">(@Model.Items.Count)</span></h2>
+
+    <div class="track-list">
+        @foreach (var t in Model.Items)
+        {
+            <div class="track-card">
+                <div class="track-main">
+                    <a class="track-title" href="/Catalog/Details/@t.MediaItemId">@t.Title</a>
+                    @if (!string.IsNullOrEmpty(t.ScoreText))
+                    {
+                        <span class="track-score">@t.ScoreText</span>
+                    }
+                    @if (!string.IsNullOrEmpty(t.Note))
+                    {
+                        <p class="track-note">@t.Note</p>
+                    }
+                </div>
+                <div class="track-actions">
+                    @if (t.StatusKey is "planned" or "watching")
+                    {
+                        <form method="post" action="/Lists/Mark">
+                            <input type="hidden" name="id" value="@t.Id" />
+                            <input type="hidden" name="status" value="watched" />
+                            <button class="btn btn-small" type="submit">@L("Btn_MarkWatched")</button>
+                        </form>
+                    }
+                    <form method="post" action="/Lists/Remove">
+                        <input type="hidden" name="id" value="@t.Id" />
+                        <button class="btn btn-small btn-danger" type="submit">@L("Btn_Remove")</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}

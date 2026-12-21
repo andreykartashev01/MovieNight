@@ -1,0 +1,40 @@
+@model MovieNight.Web.Models.HomeVM
+<section class="hero">
+    <div class="hero-badge">◉ @L("Brand")</div>
+    <h1>@L("Hero_Title")</h1>
+    <p class="hero-sub">@L("Hero_Subtitle")</p>
+    <a class="btn btn-primary" href="/Catalog">@L("Hero_CTA")</a>
+</section>
+
+<section class="section">
+    <h2 class="section-title">@L("Section_Top")</h2>
+
+    @if (Model.ServiceUnavailable)
+    {
+        <div class="empty">
+            <div class="empty-icon">🛰️</div>
+            <h2>@L("Service_Unavailable")</h2>
+            <p>@L("Service_Unavailable_Text")</p>
+            <a class="btn btn-primary" href="/">@(L("Try_Again"))</a>
+        </div>
+    }
+    else
+    {
+        <div class="grid">
+            @foreach (var card in Model.TopCards)
+            {
+                <a class="card" href="@card.DetailsUrl">
+                    <div class="card-cover cover-@card.TypeKey">
+                        <span class="card-type">@L(card.TypeKey)</span>
+                        <span class="card-rating">★ @card.RatingText</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>@card.Title</h3>
+                        <p class="card-meta">@card.MetaText</p>
+                        <p class="card-desc">@card.ShortDescription</p>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</section>

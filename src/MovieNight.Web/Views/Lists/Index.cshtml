@@ -1,0 +1,32 @@
+@model MovieNight.Web.Models.ListsVM
+
+<section class="section">
+    <h1 class="section-title">@L("Lists_Title")</h1>
+    <p class="results-count">@Model.TotalsText</p>
+
+    @if (Model.ServiceUnavailable)
+    {
+        <div class="empty">
+            <div class="empty-icon">🛰️</div>
+            <h2>@L("Service_Unavailable")</h2>
+            <p>@L("Service_Unavailable_Text")</p>
+            <a class="btn btn-primary" href="/Lists">@L("Try_Again")</a>
+        </div>
+    }
+    else if (!Model.HasAny)
+    {
+        <div class="empty">
+            <div class="empty-icon">📺</div>
+            <h2>@L("Lists_Empty_Title")</h2>
+            <p>@L("Lists_Empty_Text")</p>
+            <a class="btn btn-primary" href="/Catalog">@L("Nav_Catalog")</a>
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("_TrackGroup", (Model.Watching, L("Status_Watching")))
+        @await Html.PartialAsync("_TrackGroup", (Model.Planned, L("Status_Planned")))
+        @await Html.PartialAsync("_TrackGroup", (Model.Watched, L("Status_Watched")))
+        @await Html.PartialAsync("_TrackGroup", (Model.Dropped, L("Status_Dropped")))
+    }
+</section>

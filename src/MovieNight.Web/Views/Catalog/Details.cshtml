@@ -1,0 +1,51 @@
+@model MovieNight.Web.Models.DetailsVM
+
+<section class="section">
+    <a class="back-link" href="/Catalog">← @L("Nav_Catalog")</a>
+
+    <div class="details">
+        <div class="details-cover cover-@Model.Card.TypeKey">
+            <span class="card-type">@L(Model.Card.TypeKey)</span>
+            <span class="card-rating">★ @Model.Card.RatingText</span>
+        </div>
+        <div class="details-body">
+            <h1>@Model.Card.Title</h1>
+            <p class="card-meta">@Model.Card.MetaText</p>
+            <p class="details-desc">@Model.FullDescription</p>
+
+            @if (Model.WatchLinks.Any())
+            {
+                <h3 class="links-title">@L("Watch_Where")</h3>
+                <div class="links">
+                    @foreach (var link in Model.WatchLinks)
+                    {
+                        <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">▶ @link.Label</a>
+                    }
+                </div>
+            }
+
+            @if (Model.DownloadLinks.Any())
+            {
+                <h3 class="links-title">@L("Download_Where")</h3>
+                <div class="links">
+                    @foreach (var link in Model.DownloadLinks)
+                    {
+                        <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">⬇ @link.Label</a>
+                    }
+                </div>
+            }
+
+            <h3 class="links-title">@L("Section_AddToList")</h3>
+            <form method="post" action="/Lists/Add" class="status-form">
+                <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+                <select name="status">
+                    @foreach (var opt in Model.StatusOptions)
+                    {
+                        <option value="@opt.Value">@opt.Label</option>
+                    }
+                </select>
+                <button class="btn btn-primary" type="submit">@L("Btn_Add")</button>
+            </form>
+        </div>
+    </div>
+</section>
