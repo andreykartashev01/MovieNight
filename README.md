@@ -1,2 +1,42 @@
 # MovieNight
-Your music and cinema plus clips
+
+MovieNight — трекер медиаконтента: приложение для учёта просмотренных фильмов и сериалов
+с веб-интерфейсом, REST API и мобильным клиентом на Android.
+
+## Возможности
+
+- Каталог медиаконтента: карточки с деталями, оценки и личные заметки;
+- Веб-интерфейс на ASP.NET Core MVC;
+- REST API (отдельный сервис) — через него работает и веб, и мобильное приложение;
+- Мобильный клиент на .NET для Android;
+- Многоязычность: русский и английский (переключение сохраняется в куке);
+- Сборка и запуск в Docker.
+
+## Архитектура
+
+Решение состоит из нескольких проектов:
+
+| Проект | Назначение |
+|---|---|
+| `MovieNight.Web` | Веб-интерфейс (ASP.NET Core MVC, Razor), порт 8085 |
+| `MovieNight.Api` | REST API и слой данных (EF Core), порт 8081 |
+| `MovieNight.Core` | Общие модели и сервисы, используются всеми частями |
+| `MovieNight.Mobile` | Мобильный клиент (net9.0-android) |
+
+Веб-часть не обращается к базе напрямую: она работает с API через `ApiClient`.
+
+## Технологии
+
+- .NET 9 (ASP.NET Core, EF Core)
+- SQL Server (в Docker-контейнере)
+- Docker / docker compose
+- C# 13, nullable reference types
+- Локализация через `IStringLocalizer` + resx-ресурсы
+
+## Запуск
+
+### Вариант 1. Через Docker
+
+```powershell
+docker compose up --build -d
+
