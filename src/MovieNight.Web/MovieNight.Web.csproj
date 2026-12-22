@@ -7,19 +7,4 @@
 	<ItemGroup>
 		<ProjectReference Include="..\MovieNight.Core\MovieNight.Core.csproj" />
 	</ItemGroup>
-	<ItemGroup>
-			<EmbeddedResource Include="Services\*.resx" />
-	</ItemGroup>
-	<ItemGroup>
-	  <None Remove="Localization.en.resх" />
-	  <None Remove="Localization.resх" />
-	  <None Remove="Services\Localization.en.resх" />
-	  <None Remove="Services\Localization.resх" />
-	</ItemGroup>
-	<ItemGroup>
-	  <EmbeddedResource Include="Localization.en.resх" />
-	  <EmbeddedResource Include="Localization.resх" />
-	  <EmbeddedResource Include="Services\Localization.en.resх" />
-	  <EmbeddedResource Include="Services\Localization.resх" />
-	</ItemGroup>
 </Project>
