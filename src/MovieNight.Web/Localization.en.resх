@@ -170,13 +170,12 @@
     <value>This item does not exist or was removed.</value>
   </data>
   <data name="Type_Movie" xml:space="preserve">
-    <value>Film</value>
+    <value>Films</value>
   </data>
   <data name="Type_Music" xml:space="preserve">
-    <value>Music</value>
+    <value>Different Music</value>
   </data>
   <data name="Type_Video" xml:space="preserve">
-    <value>Video</value>
+    <value>Video All</value>
   </data>
-
 </root>
