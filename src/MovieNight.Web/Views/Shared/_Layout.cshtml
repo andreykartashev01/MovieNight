@@ -30,10 +30,16 @@
         </div>
     </header>
 
+    <div>CULT=@System.Globalization.CultureInfo.CurrentUICulture.Name</div>
+    @{
+        var resNames = typeof(MovieNight.Web.Services.Loc).Assembly.GetManifestResourceNames();
+    }
+    <div>RES=@string.Join("; ", resNames.Where(n => n.Contains("Localization")))</div>
+
+
     <main class="content">
         @RenderBody()
     </main>
-    <div>CULT=@System.Globalization.CultureInfo.CurrentUICulture.Name</div>
     <footer class="footer">
         <span>@L("Brand") · 2026</span>
     </footer>

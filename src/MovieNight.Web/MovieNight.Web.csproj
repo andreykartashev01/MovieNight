@@ -4,15 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <ItemGroup>
-    <EmbeddedResource Remove="Services\Localization.en.resx" />
-    <EmbeddedResource Remove="Services\Localization.resx" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Services\Localization.en.resx" />
-    <None Include="Services\Localization.resx" />
-  </ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\MovieNight.Core\MovieNight.Core.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+			<EmbeddedResource Include="Services\*.resx" />
 	</ItemGroup>
 </Project>
