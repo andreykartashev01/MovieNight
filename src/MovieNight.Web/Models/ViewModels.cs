@@ -10,6 +10,7 @@ public class CardVM
     public string RatingText { get; set; } = "";
     public string ShortDescription { get; set; } = "";
     public string DetailsUrl { get; set; } = "";
+    public string? PosterUrl { get; set; }   // ← новое: постер из API
 }
 
 public class ChipVM
@@ -44,6 +45,7 @@ public class DetailsVM
     public List<LinkVM> WatchLinks { get; set; } = [];
     public List<LinkVM> DownloadLinks { get; set; } = [];
     public List<ChipVM> StatusOptions { get; set; } = [];
+    public string? TrailerUrl { get; set; }   // ← новое: mp4-трейлер, если есть
     public bool NotFound { get; set; }
     public bool ServiceUnavailable { get; set; }
 }
@@ -59,7 +61,6 @@ public class TrackVM
     public string ScoreText { get; set; } = "";
     public string Note { get; set; } = "";
     public int MediaItemId { get; set; }
-
 }
 
 public class ListsVM
