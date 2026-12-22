@@ -12,7 +12,7 @@
                     <a class="track-title" href="/Catalog/Details/@t.MediaItemId">@t.Title</a>
                     @if (!string.IsNullOrEmpty(t.ScoreText))
                     {
-                        <span class="track-score">@t.ScoreText</span>
+                        <span class="track-score">★ @t.ScoreText</span>
                     }
                     @if (!string.IsNullOrEmpty(t.Note))
                     {
@@ -20,17 +20,18 @@
                     }
                 </div>
                 <div class="track-actions">
+                    <a class="btn btn-icon" href="/Catalog/Details/@t.MediaItemId" title="@L("Nav_Catalog")">▶</a>
                     @if (t.StatusKey is "planned" or "watching")
                     {
                         <form method="post" action="/Lists/Mark">
                             <input type="hidden" name="id" value="@t.Id" />
                             <input type="hidden" name="status" value="watched" />
-                            <button class="btn btn-small" type="submit">@L("Btn_MarkWatched")</button>
+                            <button class="btn btn-icon btn-good" type="submit" title="@L("Btn_MarkWatched")">✓</button>
                         </form>
                     }
                     <form method="post" action="/Lists/Remove">
                         <input type="hidden" name="id" value="@t.Id" />
-                        <button class="btn btn-small btn-danger" type="submit">@L("Btn_Remove")</button>
+                        <button class="btn btn-icon btn-danger" type="submit" title="@L("Btn_Remove")">✕</button>
                     </form>
                 </div>
             </div>

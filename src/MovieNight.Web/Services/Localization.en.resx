@@ -178,4 +178,14 @@
   <data name="Type_Video" xml:space="preserve">
     <value>Video All</value>
   </data>
+	<data name="Stat_Total" xml:space="preserve"><value>In tracker</value></data>
+	<data name="Stat_Watching" xml:space="preserve"><value>Watching now</value></data>
+	<data name="Stat_Watched" xml:space="preserve"><value>Watched</value></data>
+	<data name="Stat_Planned" xml:space="preserve"><value>Planned</value></data>
+	<data name="Lists_Subtitle" xml:space="preserve"><value>Your evening, under control: what's playing, what's waiting, what's rated</value></data>
+	<data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+	<data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+	<data name="Theme_Custom" xml:space="preserve"><value>Custom</value></data>
+	<data name="Theme_Background" xml:space="preserve"><value>Background</value></data>
+	<data name="Theme_Surface" xml:space="preserve"><value>Panels</value></data>
 </root>

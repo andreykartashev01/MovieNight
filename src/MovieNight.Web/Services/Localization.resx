@@ -178,4 +178,14 @@
   <data name="Type_Video" xml:space="preserve">
     <value>Видео</value>
   </data>
+	<data name="Stat_Total" xml:space="preserve"><value>Всего в трекере</value></data>
+	<data name="Stat_Watching" xml:space="preserve"><value>Смотрю сейчас</value></data>
+	<data name="Stat_Watched" xml:space="preserve"><value>Просмотрено</value></data>
+	<data name="Stat_Planned" xml:space="preserve"><value>Хочу посмотреть</value></data>
+	<data name="Lists_Subtitle" xml:space="preserve"><value>Ваш вечер под контролем: что смотрится, что ждёт, что оценено</value></data>
+	<data name="Theme_Dark" xml:space="preserve"><value>Тёмная</value></data>
+	<data name="Theme_Light" xml:space="preserve"><value>Светлая</value></data>
+	<data name="Theme_Custom" xml:space="preserve"><value>Своя</value></data>
+	<data name="Theme_Background" xml:space="preserve"><value>Фон</value></data>
+	<data name="Theme_Surface" xml:space="preserve"><value>Панели</value></data>
 </root>

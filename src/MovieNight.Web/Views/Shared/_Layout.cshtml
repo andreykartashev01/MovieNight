@@ -8,20 +8,58 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@L("Brand")</title>
-    <link rel="stylesheet" href="~/css/site.css" />
+
+    @* Тема применяется до первой отрисовки — чтобы страница не мигала *@
+    
+    <script>
+        (function () {
+            var t = localStorage.getItem("mn-theme") || "dark";
+            var el = document.documentElement;
+
+            if (t === "custom") {
+                var p = JSON.parse(localStorage.getItem("mn-palette") || "{}");
+                el.setAttribute("data-theme", "custom");
+                if (p.accent) el.style.setProperty("--accent", p.accent);
+                if (p.accent2) el.style.setProperty("--accent2", p.accent2);
+                if (p.bg) el.style.setProperty("--bg", p.bg);
+                if (p.surface) el.style.setProperty("--surface", p.surface);
+                if (p.bg) {
+                    var r = parseInt(p.bg.substr(1, 2), 16),
+                        g = parseInt(p.bg.substr(3, 2), 16),
+                        b = parseInt(p.bg.substr(5, 2), 16);
+                    var lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    if (lum > 140) {
+                        el.style.setProperty("--text", "#1d2330");
+                        el.style.setProperty("--muted", "#5c6478");
+                    } else {
+                        el.style.setProperty("--text", "#f2f2f7");
+                        el.style.setProperty("--muted", "#a0a0b4");
+                    }
+                }
+            } else {
+                el.setAttribute("data-theme", t);
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <header class="topbar">
         <a class="logo" href="/"><span class="logo-mark">◉</span> @L("Brand")</a>
+
         <nav class="nav">
             <a href="/Catalog" class="@(path.StartsWith("/catalog") ? "active" : "")">@L("Nav_Catalog")</a>
             <a href="/Lists" class="@(path.StartsWith("/lists") ? "active" : "")">@L("Nav_Lists")</a>
         </nav>
+
         <form class="search" action="/Catalog" method="get">
             <input type="search" name="q" value="@Context.Request.Query["q"]"
                    placeholder="@L("Search_Placeholder")" />
-            <button type="submit">@L("Search_Button")</button>
+            <button type="submit" class="btn btn-primary btn-search">@L("Search_Button")</button>
         </form>
+
+        <button class="btn btn-icon theme-toggle" id="themeToggle" title="Theme">🌗</button>
 
         <div class="lang">
             <a href="/Home/SetLanguage?culture=ru&returnUrl=@returnUrl">RU</a>
@@ -30,18 +68,30 @@
         </div>
     </header>
 
-    <div>CULT=@System.Globalization.CultureInfo.CurrentUICulture.Name</div>
-    @{
-        var resNames = typeof(MovieNight.Web.Services.Loc).Assembly.GetManifestResourceNames();
-    }
-    <div>RES=@string.Join("; ", resNames.Where(n => n.Contains("Localization")))</div>
-
+    <!-- Панель выбора темы и палитры -->
+    <div class="theme-panel" id="themePanel">
+        <div class="theme-row">
+            <button data-set="dark">🌙 @L("Theme_Dark")</button>
+            <button data-set="light">☀️ @L("Theme_Light")</button>
+            <button data-set="custom">🎨 @L("Theme_Custom")</button>
+        </div>
+        <div class="theme-colors">
+            <label>Accent <input type="color" id="cAccent" value="#7c5cff" /></label>
+            <label>Accent 2 <input type="color" id="cAccent2" value="#38bdf8" /></label>
+            <label>@L("Theme_Background") <input type="color" id="cBg" value="#0d1117" /></label>
+            <label>@L("Theme_Surface") <input type="color" id="cSurface" value="#161b22" /></label>
+        </div>
+    </div>
 
     <main class="content">
         @RenderBody()
     </main>
+
     <footer class="footer">
         <span>@L("Brand") · 2026</span>
     </footer>
+
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+
 </body>
 </html>

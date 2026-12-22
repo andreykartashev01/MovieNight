@@ -2,7 +2,32 @@
 
 <section class="section">
     <h1 class="section-title">@L("Lists_Title")</h1>
-    <p class="results-count">@Model.TotalsText</p>
+    <p class="page-sub">@L("Lists_Subtitle")</p>
+
+    @{
+        var total = Model.Watching.Count + Model.Planned.Count
+                  + Model.Watched.Count + Model.Dropped.Count;
+    }
+
+    <div class="stats">
+        <div class="stat stat-total">
+            <span class="stat-num">@total</span>
+            <span class="stat-label">@L("Stat_Total")</span>
+        </div>
+        <div class="stat stat-watching">
+            <span class="stat-num">@Model.Watching.Count</span>
+            <span class="stat-label">@L("Stat_Watching")</span>
+        </div>
+        <div class="stat stat-watched">
+            <span class="stat-num">@Model.Watched.Count</span>
+            <span class="stat-label">@L("Stat_Watched")</span>
+        </div>
+        <div class="stat stat-planned">
+            <span class="stat-num">@Model.Planned.Count</span>
+            <span class="stat-label">@L("Stat_Planned")</span>
+        </div>
+    </div>
+
 
     @if (Model.ServiceUnavailable)
     {
