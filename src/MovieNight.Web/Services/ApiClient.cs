@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
 using MovieNight.Core.Models;
 
 namespace MovieNight.Web.Services;
@@ -87,5 +88,25 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
             log.LogWarning(ex, "API недоступен (track remove)");
             return false;
         }
+    }
+
+    public async Task<bool> UploadAsync(int mediaItemId, IFormFile file)
+    {
+        using var content = new MultipartFormDataContent();
+        await using var stream = file.OpenReadStream();
+        content.Add(new StreamContent(stream), "file", file.FileName);
+        content.Add(new StringContent(mediaItemId.ToString()), "mediaItemId");
+        var resp = await http.PostAsync($"/Media/Upload", content);
+        return resp.IsSuccessStatusCode;
+    }
+
+    public async Task<(Stream Stream, string FileName)?> DownloadAsync(int id, string f)
+    {
+        var resp = await http.GetAsync($"/Media/Download/{id}?f={Uri.EscapeDataString(f)}");
+        if (!resp.IsSuccessStatusCode) return null;
+        var name = resp.Content.Headers.ContentDisposition?.FileNameStar
+                   ?? resp.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? f;
+        var stream = await resp.Content.ReadAsStreamAsync();
+        return (stream, name);
     }
 }

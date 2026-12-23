@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MovieNight.Api.Data;
+using MovieNight.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,10 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<KinoService>(c => c.Timeout = TimeSpan.FromSeconds(20));
+builder.Services.AddScoped<MediaSyncService>();
+
 var app = builder.Build();
 
 // К БД можно стучаться раньше, чем контейнер SQL проснётся — ретраи 15 раз по 2 сек.
@@ -32,6 +37,23 @@ using (var scope = app.Services.CreateScope())
             app.Logger.LogWarning(ex, "БД ещё не готова, попытка {Attempt}/15", attempt);
             await Task.Delay(delay);
         }
+    }
+
+    // Наполняем каталог с Кинопоиска, если записей оттуда ещё нет.
+    // Демо-данные сидера этому не мешают: проверяем именно по ExternalId.
+    try
+    {
+        if (!await db.MediaItems.AnyAsync(m => m.ExternalId.StartsWith("kp-")))
+        {
+            var sync = scope.ServiceProvider.GetRequiredService<MediaSyncService>();
+            var kino = scope.ServiceProvider.GetRequiredService<KinoService>();
+            var count = await sync.SyncPopularAsync(kino);
+            app.Logger.LogInformation("Каталог наполнен с Кинопоиска: {Count} записей", count);
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Не удалось наполнить каталог из Кинопоиска — запустится при следующем старте");
     }
 }
 

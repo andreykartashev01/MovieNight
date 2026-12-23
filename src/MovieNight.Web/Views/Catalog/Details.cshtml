@@ -13,6 +13,8 @@
             <p class="card-meta">@Model.Card.MetaText</p>
             <p class="details-desc">@Model.FullDescription</p>
 
+            <partial name="_Player" model="Model.PlayerUrl" />   @* ← добавить эту строку *@
+
             @if (Model.WatchLinks.Any())
             {
                 <h3 class="links-title">@L("Watch_Where")</h3>
@@ -34,6 +36,13 @@
                     }
                 </div>
             }
+
+            <h3 class="links-title">Загрузить файл</h3>
+            <form method="post" asp-controller="Media" asp-action="Upload" enctype="multipart/form-data" class="status-form">
+                <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+                <input type="file" name="file" accept=".mp4,.webm,.mp3,.wav,.ogg" required />
+                <button class="btn btn-primary" type="submit">Загрузить</button>
+            </form>
 
             <h3 class="links-title">@L("Section_AddToList")</h3>
             <form method="post" action="/Lists/Add" class="status-form">

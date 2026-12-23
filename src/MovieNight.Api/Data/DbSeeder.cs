@@ -7,10 +7,10 @@ public static class DbSeeder
 {
     public static async Task SeedAsync(AppDbContext db)
     {
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
 
         if (await db.MediaItems.AnyAsync()) return;
-
+    
         db.MediaItems.AddRange(
             new MediaItem { Title = "Интерстеллар", Type = "movie", Year = 2014, Rating = 8.6, Genre = "фантастика",
                 Description = "Земля умирает, и группа исследователей отправляется через червоточину искать новый дом человечества.",

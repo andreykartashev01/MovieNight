@@ -33,7 +33,7 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
         }
 
         return View(new CatalogVM
-        {
+        {   
             Cards = items.Select(Mapper.ToCard).ToList(),
             Query = q,
             Type = type,

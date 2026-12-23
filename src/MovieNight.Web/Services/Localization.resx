@@ -178,6 +178,10 @@
   <data name="Type_Video" xml:space="preserve">
     <value>Видео</value>
   </data>
+  <data name="Filter_Series" xml:space="preserve">
+    <value>Сериалы</value>
+  </data>
+  
 	<data name="Stat_Total" xml:space="preserve"><value>Всего в трекере</value></data>
 	<data name="Stat_Watching" xml:space="preserve"><value>Смотрю сейчас</value></data>
 	<data name="Stat_Watched" xml:space="preserve"><value>Просмотрено</value></data>
@@ -188,4 +192,5 @@
 	<data name="Theme_Custom" xml:space="preserve"><value>Своя</value></data>
 	<data name="Theme_Background" xml:space="preserve"><value>Фон</value></data>
 	<data name="Theme_Surface" xml:space="preserve"><value>Панели</value></data>
+	<data name="Type_Series" xml:space="preserve"><value>Сериал</value></data>
 </root>

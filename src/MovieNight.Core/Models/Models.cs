@@ -1,16 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace MovieNight.Core.Models;
 
-/// <summary>Единица каталога: фильм, музыка, клип.</summary>
+/// <summary>Единица каталога: фильм, сериал, музыка, клип.</summary>
 public class MediaItem
 {
     public int Id { get; set; }
+
+    /// <summary>Идентификатор во внешнем источнике, например "kp-363". Пусто — локальная запись.</summary>
+    [MaxLength(64)]
+    public string ExternalId { get; set; } = "";
+
     public string Title { get; set; } = "";
-    /// <summary>Тип контента: movie | music | video.</summary>
+
+    /// <summary>Тип контента: movie | series | music | video.</summary>
     public string Type { get; set; } = "movie";
+
     public int Year { get; set; }
     public double Rating { get; set; }
     public string Genre { get; set; } = "";
     public string Description { get; set; } = "";
+
+    [MaxLength(512)]
+    public string? PosterUrl { get; set; }
+
+    [MaxLength(512)]
+    public string? TrailerUrl { get; set; }
 
     // Словари хранятся в SQL как JSON (см. ValueConverter в DbContext)
     public Dictionary<string, string> WatchLinks { get; set; } = new();

@@ -1,23 +1,12 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
-using MovieNight.Web.Data;
 using MovieNight.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddLocalization();
-
-// База данных: для старта — SQLite-файл рядом с проектом
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default")
-        ?? "Data Source=movienight.db"));
-
-builder.Services.AddMemoryCache();
-builder.Services.AddHttpClient<KinoService>(c => c.Timeout = TimeSpan.FromSeconds(20));
-builder.Services.AddScoped<MediaSyncService>();
 
 builder.Services.AddHttpClient<ApiClient>(c =>
 {

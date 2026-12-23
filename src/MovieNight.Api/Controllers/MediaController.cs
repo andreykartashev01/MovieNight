@@ -1,53 +1,58 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using MovieNight.Api.Data;
-using MovieNight.Core.Models;
 
 namespace MovieNight.Api.Controllers;
 
-[ApiController]
-[Route("api/media")]
-public class MediaController(AppDbContext db, ILogger<MediaController> log) : ControllerBase
+[Route("Media")]
+public class MediaController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
 {
-    // GET api/media?search=&type=&sort=popular|rating|title|year
-    [HttpGet]
-    public async Task<ActionResult<List<MediaItem>>> Get(
-        [FromQuery] string? search, [FromQuery] string? type, [FromQuery] string? sort = "popular")
+    private static readonly string[] AllowedExt = [".mp4", ".webm", ".mp3", ".wav", ".ogg"];
+    private const long MaxFileBytes = 200 * 1024 * 1024;
+
+    [HttpPost]
+    [RequestSizeLimit(210_000_000)]
+    public async Task<IActionResult> Upload(int mediaItemId, IFormFile? file)
     {
-        try
-        {
-            var q = db.MediaItems.AsNoTracking().AsQueryable();
+        if (file is null || file.Length == 0 || file.Length > MaxFileBytes)
+            return BadRequest();
 
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var s = search.Trim().ToLower();
-                q = q.Where(x => x.Title.ToLower().Contains(s) || x.Description.ToLower().Contains(s));
-            }
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!AllowedExt.Contains(ext)) return BadRequest();
 
-            if (!string.IsNullOrWhiteSpace(type) && type != "all")
-                q = q.Where(x => x.Type == type);
+        var item = await db.MediaItems.FindAsync(mediaItemId);
+        if (item is null) return NotFound();
 
-            q = sort switch
-            {
-                "rating" => q.OrderByDescending(x => x.Rating),
-                "title"  => q.OrderBy(x => x.Title),
-                "year"   => q.OrderByDescending(x => x.Year),
-                _        => q.OrderByDescending(x => x.Rating).ThenBy(x => x.Title)
-            };
+        var dir = Path.Combine(env.WebRootPath ?? "wwwroot", "media");
+        Directory.CreateDirectory(dir);
 
-            return Ok(await q.ToListAsync());
-        }
-        catch (Exception ex)
-        {
-            log.LogError(ex, "Ошибка выборки каталога");
-            return StatusCode(500, "database error");
-        }
+        var storedName = $"{Guid.NewGuid():N}{ext}";
+        await using (var fs = System.IO.File.Create(Path.Combine(dir, storedName)))
+            await file.CopyToAsync(fs);
+
+        item.DownloadLinks[file.FileName] = $"/Media/Download/{item.Id}?f={storedName}";
+        item.DownloadLinks = new Dictionary<string, string>(item.DownloadLinks);
+        await db.SaveChangesAsync();
+        return Ok();
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<MediaItem>> GetById(int id)
+    [HttpGet("{id}")]
+    public IActionResult Download(int id, string? f)
     {
-        var item = await db.MediaItems.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
-        return item is null ? NotFound() : Ok(item);
+        if (string.IsNullOrEmpty(f)) return NotFound();
+
+        var item = db.MediaItems.Find(id);
+        if (item is null) return NotFound();
+
+        if (!item.DownloadLinks.Values.Contains($"/Media/Download/{id}?f={f}"))
+            return NotFound();
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(f, @"^[a-zA-Z0-9._-]+$") || f.Contains(".."))
+            return BadRequest();
+
+        var path = Path.Combine(env.WebRootPath ?? "wwwroot", "media", f);
+        if (!System.IO.File.Exists(path)) return NotFound();
+
+        var original = item.DownloadLinks.FirstOrDefault(kv => kv.Value.Contains(f)).Key;
+        return PhysicalFile(path, "application/octet-stream", fileDownloadName: original);
     }
 }

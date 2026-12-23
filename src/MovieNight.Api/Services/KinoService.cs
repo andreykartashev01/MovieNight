@@ -2,7 +2,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Caching.Memory;
 
-namespace MovieNight.Web.Services;
+namespace MovieNight.Api.Services;
 
 public class KinoService
 {
@@ -25,9 +25,7 @@ public class KinoService
         _http.DefaultRequestHeaders.Add("X-API-KEY", key);
     }
 
-    // ---------- Публичные методы ----------
-
-    /// <summary>Поиск фильмов по названию (живой запрос, v1.5: /movie/search?query=...).</summary>
+    /// <summary>Поиск по названию (v1.5: /movie/search?query=...).</summary>
     public async Task<List<MediaInfo>> SearchAsync(string query, CancellationToken ct = default)
     {
         var cacheKey = $"kino:search:{query.ToLowerInvariant()}";
@@ -43,14 +41,13 @@ public class KinoService
         }) ?? new List<MediaInfo>();
     }
 
-    /// <summary>Высокооцененные фильмы — наполнение каталога и главной.</summary>
+    /// <summary>Высокооцененное — наполнение каталога.</summary>
     public async Task<List<MediaInfo>> PopularAsync(int limit = 50, CancellationToken ct = default)
     {
         var cacheKey = $"kino:popular:{limit}";
         return await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(60);
-            // Топ по оценке Кинопоиска, только с постерами и описанием
             var url = $"{Base}/v1.5/movie?rating.kp=8-10&notNullFields=poster.url&notNullFields=description"
                     + $"&sortField=rating.kp&sortType=-1&limit={limit}&page=1"
                     + "&selectFields=id&selectFields=name&selectFields=alternativeName&selectFields=year"
@@ -61,7 +58,7 @@ public class KinoService
         }) ?? new List<MediaInfo>();
     }
 
-    /// <summary>Полная карточка фильма по внешнему id вида "kp-123".</summary>
+    /// <summary>Полная карточка по внешнему id вида "kp-123".</summary>
     public async Task<MediaInfo?> GetByIdAsync(string externalId, CancellationToken ct = default)
     {
         if (!externalId.StartsWith("kp-")) return null;
@@ -83,17 +80,22 @@ public class KinoService
 
     private static MediaInfo Map(KinoMovie m)
     {
-        var genres = m.Genres?.Select(g => g.Name).Where(n => !string.IsNullOrEmpty(n)).Take(3)
-                     ?? Enumerable.Empty<string>();
-        var rating = m.Rating?.Kp is > 0 ? m.Rating.Kp.Value.ToString("0.0") : "—";
+        var genres = string.Join(", ", m.Genres?
+            .Select(g => g.Name)
+            .Where(n => !string.IsNullOrEmpty(n))
+            .Take(3) ?? []);
+        var meta = string.Join(" · ",
+            new[] { m.Year?.ToString() ?? "", genres }.Where(s => s != ""));
+
         return new MediaInfo
         {
             ExternalId = $"kp-{m.Id}",
             TypeKey = m.IsSeries == true ? "series" : "movie",
             Title = string.IsNullOrWhiteSpace(m.Name) ? (m.AlternativeName ?? "Без названия") : m.Name,
-            MetaText = string.Join(" · ",
-                new[] { m.Year?.ToString() ?? "", string.Join(", ", genres) }.Where(s => s != "")),
-            RatingText = rating,
+            MetaText = meta,
+            Year = m.Year ?? 0,
+            Genres = genres,
+            Rating = m.Rating?.Kp ?? 0,
             Description = m.Description ?? "",
             PosterUrl = m.Poster?.Url
         };
@@ -134,7 +136,7 @@ public class KinoService
         }
         catch (HttpRequestException)
         {
-            return default; // сеть недоступна — контроллер покажет Service_Unavailable
+            return default;
         }
     }
 

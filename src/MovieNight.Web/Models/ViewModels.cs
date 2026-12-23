@@ -46,6 +46,7 @@ public class DetailsVM
     public List<LinkVM> DownloadLinks { get; set; } = [];
     public List<ChipVM> StatusOptions { get; set; } = [];
     public string? TrailerUrl { get; set; }   // ← новое: mp4-трейлер, если есть
+    public string? PlayerUrl { get; set; }
     public bool NotFound { get; set; }
     public bool ServiceUnavailable { get; set; }
 }

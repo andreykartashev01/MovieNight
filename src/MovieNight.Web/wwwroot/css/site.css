@@ -3,7 +3,7 @@
     --surface: #161b22;
     --surface2: #1c2330;
     --text: #e6e9ef;
-    --muted: #8b93a3;
+    --muted: #e6e9ef;
     --border: #2a3242;
     --accent: #7c5cff;
     --accent2: #38bdf8;
@@ -241,11 +241,11 @@ a {
     display: block;
 }
 
-    .card:hover {
-        transform: translateY(-3px);
-        border-color: var(--accent);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
-    }
+.card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+}
 
 .card-cover {
     height: 140px;
@@ -268,8 +268,13 @@ a {
     background: linear-gradient(135deg, #0f766e, rgba(56, 189, 248, .45)), var(--surface2);
 }
 
+.cover-Type_series {
+    background: linear-gradient(135deg, #b45309, rgba(250, 204, 21, .35)), var(--surface2);
+}
+
 .card-type {
     background: rgba(0,0,0,.45);
+    color: var(--text);
     padding: .2rem .55rem;
     border-radius: 6px;
     font-size: .75rem;
@@ -293,15 +298,16 @@ a {
     .card-body h3 {
         font-size: 1.02rem;
         margin-bottom: .2rem;
+        color: var(--text);
     }
 
 .card-meta {
-    color: var(--muted);
+    color: #b6bec9;
     font-size: .82rem;
 }
 
 .card-desc {
-    color: var(--muted);
+    color: #b25ec9;
     font-size: .85rem;
     margin-top: .5rem;
     display: -webkit-box;
@@ -309,6 +315,7 @@ a {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
 
 /* ---------- Поиск в каталоге ---------- */
 .searchbar {

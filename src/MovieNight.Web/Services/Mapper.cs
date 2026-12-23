@@ -6,21 +6,25 @@ namespace MovieNight.Web.Services;
 /// <summary>Готовит view-модели: во вьюхах не остаётся ни строчки логики.</summary>
 public static class Mapper
 {
+        
     public static CardVM ToCard(MediaItem m) => new()
     {
         Id = m.Id,
         Title = m.Title,
-        TypeKey = "Type_" + Cap(m.Type),
+        TypeKey = "Type_" + Cap(NormalizeType(m.Type)),    
         MetaText = $"{m.Year} · {m.Genre}",
         RatingText = m.Rating.ToString("0.0"),
         ShortDescription = FirstSentence(m.Description),
-        DetailsUrl = "/Catalog/Details/" + m.Id
+        DetailsUrl = "/Catalog/Details/" + m.Id,
+        PosterUrl = m.PosterUrl
     };
 
     public static DetailsVM ToDetails(MediaItem m) => new()
     {
         Card = ToCard(m),
         FullDescription = string.IsNullOrWhiteSpace(m.Description) ? "Описание пока не заполнено." : m.Description,
+        TrailerUrl = m.TrailerUrl, // ← новая строка
+        PlayerUrl = EmbedBuilder.ToEmbed(m.TrailerUrl), // ← новая строка
         WatchLinks = m.WatchLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
         DownloadLinks = m.DownloadLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
         StatusOptions =
@@ -32,12 +36,14 @@ public static class Mapper
         ]
     };
 
+
     public static List<ChipVM> TypeChips(string current) =>
     [
         new() { Label = Loc.L("Filter_All"), Value = "all", Active = current == "all" },
         new() { Label = Loc.L("Filter_Movie"), Value = "movie", Active = current == "movie" },
         new() { Label = Loc.L("Filter_Music"), Value = "music", Active = current == "music" },
-        new() { Label = Loc.L("Filter_Video"), Value = "video", Active = current == "video" }
+        new() { Label = Loc.L("Filter_Video"), Value = "video", Active = current == "video" },
+        new() { Label = Loc.L("Filter_Series"), Value = "series", Active = current == "series" }
     ];
 
     public static List<ChipVM> SortChips(string current) =>
@@ -61,7 +67,7 @@ public static class Mapper
         {
             Id = t.Id,
             Title = t.MediaItem?.Title ?? "?",
-            TypeKey = "Type_" + Cap(t.MediaItem?.Type ?? "movie"),
+            TypeKey = "Type_" + Cap(NormalizeType(t.MediaItem?.Type ?? "movie")),
             StatusLabel = statusLabel,
             StatusKey = t.Status,
             ScoreText = t.Score is int s ? new string('★', s) + new string('☆', 5 - s) : "",
@@ -71,6 +77,19 @@ public static class Mapper
     }
 
     private static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    private static string NormalizeType(string? type)
+    {
+        var raw = (type ?? "").Trim().ToLowerInvariant();
+        return raw switch
+        {
+            "movie" or "film" or "фильм" => "movie",
+            "series" or "tv" or "сериал" => "series",
+            "music" or "track" or "album" or "музыка" => "music",
+            "video" or "clip" or "клип" => "video",
+            _ => "movie"
+        };
+    }
+
     private static string FirstSentence(string s)
     {
         if (string.IsNullOrWhiteSpace(s)) return "";
