@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MovieNight.Api.Services; // неймспейс ApiClient — подгони под реальный
 using MovieNight.Web.Services;
+using System.Net;
 namespace MovieNight.Web.Controllers;
 
 public class MediaController(ApiClient api) : Controller
@@ -24,9 +24,12 @@ public class MediaController(ApiClient api) : Controller
         if (file is null || file.Length == 0 || file.Length > 200 * 1024 * 1024)
             return BadRequest("Файл пустой или слишком большой (до 200 МБ).");
 
-        var ok = await api.UploadAsync(mediaItemId, file);
-        if (!ok) return BadRequest("Загрузка не прошла. Проверь формат файла (mp4, webm, mp3, wav, ogg).");
+        var status = await api.UploadAsync(mediaItemId, file);
+        if (status != HttpStatusCode.OK)
+            return BadRequest($"Загрузка не прошла: Api вернул {(int)status}.");
 
         return Redirect($"/Catalog/Details/{mediaItemId}");
     }
+
+
 }

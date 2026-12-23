@@ -1,6 +1,7 @@
-using System.Net.Http.Json;
-using System.Net.Http.Headers;
 using MovieNight.Core.Models;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace MovieNight.Web.Services;
 
@@ -90,14 +91,14 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
         }
     }
 
-    public async Task<bool> UploadAsync(int mediaItemId, IFormFile file)
+    public async Task<HttpStatusCode> UploadAsync(int mediaItemId, IFormFile file)
     {
         using var content = new MultipartFormDataContent();
         await using var stream = file.OpenReadStream();
         content.Add(new StreamContent(stream), "file", file.FileName);
         content.Add(new StringContent(mediaItemId.ToString()), "mediaItemId");
-        var resp = await http.PostAsync($"/Media/Upload", content);
-        return resp.IsSuccessStatusCode;
+        var resp = await http.PostAsync("/Media/Upload", content);
+        return resp.StatusCode;
     }
 
     public async Task<(Stream Stream, string FileName)?> DownloadAsync(int id, string f)

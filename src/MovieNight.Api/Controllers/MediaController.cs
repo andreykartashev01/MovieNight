@@ -3,18 +3,21 @@ using MovieNight.Api.Data;
 
 namespace MovieNight.Api.Controllers;
 
+[ApiController]
 [Route("Media")]
 public class MediaController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
 {
     private static readonly string[] AllowedExt = [".mp4", ".webm", ".mp3", ".wav", ".ogg"];
     private const long MaxFileBytes = 200 * 1024 * 1024;
 
-    [HttpPost]
+    [HttpPost("Upload")]
     [RequestSizeLimit(210_000_000)]
-    public async Task<IActionResult> Upload(int mediaItemId, IFormFile? file)
-    {
+    public async Task<IActionResult> Upload(
+    [FromForm] int mediaItemId,
+    [FromForm] IFormFile? file)
+    {      
         if (file is null || file.Length == 0 || file.Length > MaxFileBytes)
-            return BadRequest();
+        return BadRequest();
 
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!AllowedExt.Contains(ext)) return BadRequest();
@@ -35,7 +38,7 @@ public class MediaController(AppDbContext db, IWebHostEnvironment env) : Control
         return Ok();
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("Download/{id:int}")]
     public IActionResult Download(int id, string? f)
     {
         if (string.IsNullOrEmpty(f)) return NotFound();

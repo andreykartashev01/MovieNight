@@ -1,0 +1,11 @@
+﻿### Здоровье
+GET http://localhost:8081/health
+
+### Каталог
+GET http://localhost:8081/api/media
+
+### Одна карточка
+GET http://localhost:8081/api/media/1
+
+### Трекер
+GET http://localhost:8081/api/track

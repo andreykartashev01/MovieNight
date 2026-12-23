@@ -5,7 +5,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 	<ItemGroup>
-		<ProjectReference Include="..\MovieNight.Api\MovieNight.Api.csproj" />
 		<ProjectReference Include="..\MovieNight.Core\MovieNight.Core.csproj" />
 	</ItemGroup>
 	<ItemGroup>
