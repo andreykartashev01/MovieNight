@@ -3,58 +3,98 @@
 <section class="section">
     <a class="back-link" href="/Catalog">← @L("Nav_Catalog")</a>
 
-    <div class="details">
-        <div class="details-cover cover-@Model.Card.TypeKey">
+    <article class="details">
+        <aside class="details-cover cover-@Model.Card.TypeKey">
             <span class="card-type">@L(Model.Card.TypeKey)</span>
             <span class="card-rating">★ @Model.Card.RatingText</span>
-        </div>
+        </aside>
+
         <div class="details-body">
-            <h1>@Model.Card.Title</h1>
-            <p class="card-meta">@Model.Card.MetaText</p>
+            <header class="details-head">
+                <h1>@Model.Card.Title</h1>
+                <p class="card-meta">@Model.Card.MetaText</p>
+            </header>
+
             <p class="details-desc">@Model.FullDescription</p>
 
-            <partial name="_Player" model="Model.PlayerUrl" />   @* ← добавить эту строку *@
-
-            @if (Model.WatchLinks.Any())
+            <partial name="_Player" model="Model.FileUrl ?? Model.PlayerUrl ?? Model.TrailerUrl" />
+            @if (Model.WatchLinks.Any() || Model.DownloadLinks.Any())
             {
-                <h3 class="links-title">@L("Watch_Where")</h3>
-                <div class="links">
-                    @foreach (var link in Model.WatchLinks)
+                <div class="details-actions">
+                    @if (Model.WatchLinks.Any())
                     {
-                        <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">▶ @link.Label</a>
+                        <div class="links">
+                            <h3 class="links-title">@L("Watch_Where")</h3>
+                            @foreach (var link in Model.WatchLinks)
+                            {
+                                <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">▶ @link.Label</a>
+                            }
+                        </div>
+                    }
+                    @if (Model.DownloadLinks.Any())
+                    {
+                        <div class="links">
+                            <h3 class="links-title">@L("Download_Where")</h3>
+                            @foreach (var link in Model.DownloadLinks)
+                            {
+                                <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">⬇ @link.Label</a>
+                            }
+                        </div>
                     }
                 </div>
             }
 
-            @if (Model.DownloadLinks.Any())
-            {
-                <h3 class="links-title">@L("Download_Where")</h3>
-                <div class="links">
-                    @foreach (var link in Model.DownloadLinks)
+            <div class="details-block">
+                <h3 class="links-title">Мой список</h3>
+                @{
+                    var track = Model.Track;
+                }
+                <section class="track-panel">
+                    @if (track is null)
                     {
-                        <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">⬇ @link.Label</a>
+                        <form asp-controller="Track" asp-action="Add" method="post" class="track-form">
+                            <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+                            <button class="btn btn-primary" type="submit" name="status" value="planned">Буду смотреть</button>
+                            <button class="btn btn-ghost" type="submit" name="status" value="watching">Смотрю</button>
+                            <button class="btn btn-ghost" type="submit" name="status" value="watched">Посмотрел</button>
+                        </form>
                     }
-                </div>
-            }
-
-            <h3 class="links-title">Загрузить файл</h3>
-            <form method="post" asp-controller="Media" asp-action="Upload" enctype="multipart/form-data" class="status-form">
-                <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
-                <input type="file" name="file" accept=".mp4,.webm,.mp3,.wav,.ogg" required />
-                <button class="btn btn-primary" type="submit">Загрузить</button>
-            </form>
-
-            <h3 class="links-title">@L("Section_AddToList")</h3>
-            <form method="post" action="/Lists/Add" class="status-form">
-                <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
-                <select name="status">
-                    @foreach (var opt in Model.StatusOptions)
+                    else
                     {
-                        <option value="@opt.Value">@opt.Label</option>
+                        <p class="track-status">
+                            В списке: <strong>@track.Status</strong>
+                            @if (track.Score is int s)
+                            {
+                                <span class="track-score">— @s/10</span>
+                            }
+                        </p>
+                        <form asp-controller="Track" asp-action="Mark" asp-route-id="@track.Id" method="post" class="track-form">
+                            <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+                            <input class="track-score-input" type="number" name="score" min="1" max="10"
+                                   value="@(track.Score?.ToString() ?? "")" placeholder="1–10" />
+                            <button class="btn btn-ghost" type="submit" name="status" value="watching">Смотрю</button>
+                            <button class="btn btn-primary" type="submit" name="status" value="watched">Посмотрел</button>
+                        </form>
+                        <form asp-controller="Track" asp-action="Remove" asp-route-id="@track.Id" method="post">
+                            <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+                            <button type="submit" class="btn-link">Убрать из списка</button>
+                        </form>
                     }
-                </select>
-                <button class="btn btn-primary" type="submit">@L("Btn_Add")</button>
-            </form>
-        </div>
-    </div>
+                </section>
+            </div>
+
+            <div class="details-block">
+                <h3 class="links-title">Загрузить файл</h3>
+                <form method="post" asp-controller="Media" asp-action="Upload" enctype="multipart/form-data" class="status-form upload-form">
+                    <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
+
+                    <input type="file" id="fileInput" name="file" accept=".mp4,.webm,.mp3,.wav,.ogg" required hidden />
+                    <label class="btn btn-primary" for="fileInput">Выбрать файл</label>
+                    <span class="file-name" id="fileName">файл не выбран</span>
+
+                    <button class="btn btn-primary" type="submit">Загрузить</button>
+                </form>
+            </div>
+        </div>        
+    </article>
 </section>

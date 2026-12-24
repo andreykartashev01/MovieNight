@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieNight.Api.Data;
+using MovieNight.Api.Services;
 
 namespace MovieNight.Api.Controllers;
 
 [ApiController]
 [Route("api/media")]
-public class CatalogController(AppDbContext db) : ControllerBase
+public class CatalogController(AppDbContext db, KinopoiskService kp) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetItems(string? search, string? type, string? sort)
@@ -16,7 +17,7 @@ public class CatalogController(AppDbContext db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(search))
             q = q.Where(x => x.Title.Contains(search));
         if (!string.IsNullOrWhiteSpace(type))
-            q = q.Where(x => x.Type == type); // если поле называется иначе (например, Category) — подставь его
+            q = q.Where(x => x.Type == type);
 
         q = sort switch
         {
@@ -31,7 +32,13 @@ public class CatalogController(AppDbContext db) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetItem(int id)
     {
-        var item = await db.MediaItems.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
-        return item is null ? NotFound() : Ok(item);
+        var item = await db.MediaItems.FindAsync(id);
+        if (item is null) return NotFound();
+
+        // Если трейлер ещё не подтянут и стоит kp-ID — запросим и сохраним
+        item.TrailerUrl ??= await kp.GetTrailerEmbedAsync(item.ExternalId);
+        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync();
+
+        return Ok(item);
     }
 }

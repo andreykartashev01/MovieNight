@@ -38,6 +38,24 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
         }
     }
 
+    /// <returns>Item — карточка; Unreachable — Api недоступен (иначе null значит «не найдено»)</returns>
+    public async Task<(MediaItem? Item, bool Unreachable)> TryGetItemAsync(int id)
+    {
+        try
+        {
+            return (await http.GetFromJsonAsync<MediaItem>("api/media/" + id), false);
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return (null, false); // честное «не найдено»
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "API недоступен (item {Id})", id);
+            return (null, true);
+        }
+    }
+
     public async Task<List<TrackEntry>?> GetTrackAsync()
     {
         try { return await http.GetFromJsonAsync<List<TrackEntry>>("api/track"); }
@@ -110,4 +128,32 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
         var stream = await resp.Content.ReadAsStreamAsync();
         return (stream, name);
     }
+
+    /// <summary>Потоковое воспроизведение файла с поддержкой перемотки (Range).</summary>
+    /// <summary>Потоковое воспроизведение с проксированием Range-заголовка (перемотка).</summary>
+    public async Task<(Stream Stream, string FileName, int StatusCode, string? ContentRange)?>
+        StreamAsync(int id, string f, string? range)
+    {
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Get,
+                $"/Media/Stream/{id}?f={Uri.EscapeDataString(f)}");
+            if (!string.IsNullOrEmpty(range))
+                req.Headers.Range = RangeHeaderValue.Parse(range);
+
+            var resp = await http.SendAsync(req);
+            if (!resp.IsSuccessStatusCode) return null;
+
+            var name = resp.Content.Headers.ContentDisposition?.FileNameStar
+                       ?? resp.Content.Headers.ContentDisposition?.FileName?.Trim('"') ?? f;
+            var stream = await resp.Content.ReadAsStreamAsync();
+            return (stream, name, (int)resp.StatusCode, resp.Content.Headers.ContentRange?.ToString());
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "API недоступен (stream {Id})", id);
+            return null;
+        }
+    }
+
 }

@@ -10,7 +10,6 @@
     <title>@L("Brand")</title>
 
     @* Тема применяется до первой отрисовки — чтобы страница не мигала *@
-    
     <script>
         (function () {
             var t = localStorage.getItem("mn-theme") || "dark";
@@ -46,6 +45,8 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -95,6 +96,6 @@
     </footer>
 
     <script src="~/js/theme.js" asp-append-version="true"></script>
-
+    <script src="~/js/site.js" asp-append-version="true"></script>
 </body>
 </html>

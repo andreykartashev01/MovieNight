@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 using MovieNight.Web.Models;
 using MovieNight.Web.Services;
-using Microsoft.Extensions.Localization;
+using System.Diagnostics;
 
 namespace MovieNight.Web.Controllers;
 
@@ -46,15 +47,20 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
 
     public async Task<IActionResult> Details(int id)
     {
-        var item = await api.GetItemAsync(id);
+        var (item, unreachable) = await api.TryGetItemAsync(id);
         if (item is null)
             return View("~/Views/Shared/Error.cshtml", new ErrorVM
             {
-                Title = sr["NotFound_Title"],
-                Text = sr["NotFound_Text"],
+                Title = unreachable ? "Сервис недоступен" : sr["NotFound_Title"],
+                Text = unreachable
+                    ? "Не удалось связаться с сервером. Попробуйте позже."
+                    : sr["NotFound_Text"],
                 BackUrl = "/Catalog"
             });
 
-        return View(Mapper.ToDetails(item));
+        var vm = Mapper.ToDetails(item);
+        vm.Track = (await api.GetTrackAsync())?.FirstOrDefault(t => t.MediaItemId == id);
+
+        return View(vm);
     }
 }

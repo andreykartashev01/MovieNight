@@ -19,6 +19,10 @@ builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<KinopoiskService>(c => c.Timeout = TimeSpan.FromSeconds(10));
+
+
+builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<KinoService>(c => c.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddScoped<MediaSyncService>();
 

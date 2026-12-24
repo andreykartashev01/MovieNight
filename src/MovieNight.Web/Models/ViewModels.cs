@@ -1,3 +1,6 @@
+using MovieNight.Core.Models;
+using MovieNight.Web.Services;
+
 namespace MovieNight.Web.Models;
 
 /// <summary>Карточка каталога: все строки готовы, во вьюхе только вывод.</summary>
@@ -47,8 +50,11 @@ public class DetailsVM
     public List<ChipVM> StatusOptions { get; set; } = [];
     public string? TrailerUrl { get; set; }   // ← новое: mp4-трейлер, если есть
     public string? PlayerUrl { get; set; }
+    public string? FileUrl { get; set; }
     public bool NotFound { get; set; }
     public bool ServiceUnavailable { get; set; }
+    public TrackEntry? Track { get; set; }
+
 }
 
 /// <summary>Запись трекера: статус-метки уже локализованы.</summary>

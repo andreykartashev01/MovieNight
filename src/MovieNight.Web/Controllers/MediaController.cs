@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MovieNight.Web.Services;
 using System.Net;
+
 namespace MovieNight.Web.Controllers;
 
 public class MediaController(ApiClient api) : Controller
@@ -16,6 +17,25 @@ public class MediaController(ApiClient api) : Controller
         return File(file.Value.Stream, "application/octet-stream", fileDownloadName: file.Value.FileName);
     }
 
+    // Прокси проигрывания: Web транслирует Api файл с заголовками диапазонов,
+    // чтобы <video>/<audio> на карточке умел перемотку
+    [HttpGet]
+    public async Task<IActionResult> Stream(int id, string? f)
+    {
+        if (string.IsNullOrEmpty(f)) return NotFound();
+
+        var file = await api.StreamAsync(id, f, Request.Headers["Range"].ToString());
+        if (file is null) return NotFound();
+
+        Response.StatusCode = file.Value.StatusCode;              // 200 или 206
+        if (file.Value.ContentRange is not null)
+            Response.Headers["Content-Range"] = file.Value.ContentRange;
+        Response.Headers["Accept-Ranges"] = "bytes";
+
+        return new FileStreamResult(file.Value.Stream, "application/octet-stream");
+    }
+
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(210_000_000)]
@@ -30,6 +50,4 @@ public class MediaController(ApiClient api) : Controller
 
         return Redirect($"/Catalog/Details/{mediaItemId}");
     }
-
-
 }

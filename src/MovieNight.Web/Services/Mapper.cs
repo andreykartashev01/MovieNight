@@ -19,22 +19,41 @@ public static class Mapper
         PosterUrl = m.PosterUrl
     };
 
-    public static DetailsVM ToDetails(MediaItem m) => new()
+    public static DetailsVM ToDetails(MediaItem m)
     {
-        Card = ToCard(m),
-        FullDescription = string.IsNullOrWhiteSpace(m.Description) ? "Описание пока не заполнено." : m.Description,
-        TrailerUrl = m.TrailerUrl, // ← новая строка
-        PlayerUrl = EmbedBuilder.ToEmbed(m.TrailerUrl), // ← новая строка
-        WatchLinks = m.WatchLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
-        DownloadLinks = m.DownloadLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
-        StatusOptions =
-        [
+        var links = m.WatchLinks
+            .Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value })
+            .ToList();
+
+        if (m.ExternalId?.StartsWith("kp-", StringComparison.OrdinalIgnoreCase) == true)
+            links.Add(new LinkVM
+            {
+                Label = "Кинопоиск",
+                Url = $"https://www.kinopoisk.ru/film/{m.ExternalId[3..]}/"
+            });
+
+        return new DetailsVM
+        {
+            Card = ToCard(m),
+            FullDescription = string.IsNullOrWhiteSpace(m.Description) ? "Описание пока не заполнено." : m.Description,
+            TrailerUrl = m.TrailerUrl,
+            PlayerUrl = BuildPlayerUrl(m.ExternalId),
+            FileUrl = m.DownloadLinks.Count > 0
+                ? m.DownloadLinks.First().Value.Replace("/Download/", "/Stream/")
+                : null,
+
+            WatchLinks = links,   // ← теперь здесь наша расширенная коллекция
+            DownloadLinks = m.DownloadLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
+            StatusOptions =
+            [
             new() { Label = L("Status_Planned"), Value = "planned" },
             new() { Label = L("Status_Watching"), Value = "watching" },
             new() { Label = L("Status_Watched"), Value = "watched" },
             new() { Label = L("Status_Dropped"), Value = "dropped" }
-        ]
-    };
+            ]
+        };
+    }
+
 
 
     public static List<ChipVM> TypeChips(string current) =>
@@ -70,7 +89,9 @@ public static class Mapper
             TypeKey = "Type_" + Cap(NormalizeType(t.MediaItem?.Type ?? "movie")),
             StatusLabel = statusLabel,
             StatusKey = t.Status,
-            ScoreText = t.Score is int s ? new string('★', s) + new string('☆', 5 - s) : "",
+            ScoreText = t.Score is int s
+        ? new string('★', Math.Clamp(s, 0, 10)) + new string('☆', Math.Clamp(10 - s, 0, 10))
+        : "",
             Note = t.Note ?? "",
             MediaItemId = t.MediaItem?.Id ?? 0
         };
@@ -96,5 +117,27 @@ public static class Mapper
         var i = s.IndexOf('.');
         return i > 0 ? s[..(i + 1)] : s;
     }
+
+    public static string? BuildPlayerUrl(string? externalId)
+    {
+        if (string.IsNullOrWhiteSpace(externalId))
+            return null;
+
+        if (externalId.StartsWith("rt-", StringComparison.OrdinalIgnoreCase))
+            return $"https://rutube.ru/play/embed/{externalId[3..]}";
+
+        if (externalId.StartsWith("vk-", StringComparison.OrdinalIgnoreCase))
+        {
+            var parts = externalId[3..].Split('_', 2);
+            return parts.Length == 2
+                ? $"https://vkvideo.ru/video_ext.php?oid={parts[0]}&id={parts[1]}"
+                : null;
+        }
+        if (externalId.StartsWith("yt-", StringComparison.OrdinalIgnoreCase))
+            return $"https://www.youtube.com/embed/{externalId[3..]}";
+
+        return null; // kp- и прочие префиксы — без эмбеда
+    }
+
     private static string L(string key) => Loc.L(key);
 }
