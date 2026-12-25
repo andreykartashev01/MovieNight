@@ -173,14 +173,16 @@
     <value>Films</value>
   </data>
   <data name="Type_Music" xml:space="preserve">
-    <value>Different Music</value>
+    <value>Music</value>
   </data>
   <data name="Type_Video" xml:space="preserve">
-    <value>Video All</value>
+    <value>Video</value>
   </data>
   <data name="Filter_Series" xml:space="preserve">
     <value>Series</value>
   </data>
+  <data name="Type_Series" xml:space="preserve"><value>Serial</value></data>
+	
 	<data name="Stat_Total" xml:space="preserve"><value>In tracker</value></data>
 	<data name="Stat_Watching" xml:space="preserve"><value>Watching now</value></data>
 	<data name="Stat_Watched" xml:space="preserve"><value>Watched</value></data>
@@ -191,6 +193,50 @@
 	<data name="Theme_Custom" xml:space="preserve"><value>Custom</value></data>
 	<data name="Theme_Background" xml:space="preserve"><value>Background</value></data>
 	<data name="Theme_Surface" xml:space="preserve"><value>Panels</value></data>
-	<data name="Type_Series" xml:space="preserve"><value>Serial Film</value></data>
+	
+
+	<!-- ===== Navigation and playlists ===== -->
+	<data name="Nav_Music" xml:space="preserve"><value>Music</value></data>
+	<data name="Nav_Clips" xml:space="preserve"><value>Clips</value></data>
+
+	<data name="Music_PageTitle" xml:space="preserve"><value>Music</value></data>
+	<data name="Clips_PageTitle" xml:space="preserve"><value>Clips</value></data>
+
+	<data name="Playlist_Empty_Title" xml:space="preserve"><value>Nothing here yet</value></data>
+	<data name="Playlist_Empty_Text" xml:space="preserve"><value>Add music and clips from the catalog</value></data>
+	<data name="Playlist_Open" xml:space="preserve"><value>Open</value></data>
+
+	<data name="Service_Unavailable_Title" xml:space="preserve"><value>Service unavailable</value></data>
+	<data name="Service_Unavailable_Text" xml:space="preserve"><value>Could not reach the server. Please try again later.</value></data>
+
+	<!-- ===== Player ===== -->
+	<data name="Player_NoSource" xml:space="preserve"><value>No source selected</value></data>
+	<data name="Player_Trailer" xml:space="preserve"><value>Trailer</value></data>
+
+	<!-- ===== Tracker (details page) ===== -->
+	<data name="Track_MyList" xml:space="preserve"><value>My list</value></data>
+	<data name="Track_AddPlanned" xml:space="preserve"><value>Plan to watch</value></data>
+	<data name="Track_AddWatching" xml:space="preserve"><value>Watching</value></data>
+	<data name="Track_AddWatched" xml:space="preserve"><value>Watched</value></data>
+	<data name="Track_Remove" xml:space="preserve"><value>Remove from list</value></data>
+	<data name="Track_Score_Placeholder" xml:space="preserve"><value>1–10</value></data>
+
+	<!-- ===== File upload ===== -->
+	<data name="Upload_Title" xml:space="preserve"><value>Upload file</value></data>
+	<data name="Upload_ChooseFile" xml:space="preserve"><value>Choose file</value></data>
+	<data name="Upload_NoFile" xml:space="preserve"><value>no file selected</value></data>
+	<data name="Upload_Button" xml:space="preserve"><value>Upload</value></data>
+
+	<!-- ===== Links ===== -->
+	<data name="Link_Kinopoisk" xml:space="preserve"><value>Kinopoisk</value></data>
+	<data name="Catalog_Title" xml:space="preserve"><value>Catalog MovieNight</value></data>
+	<data name="Catalog_Subtitle" xml:space="preserve"><value>Films, series, music and clips — all in one place</value></data>
+	<data name="Track_InList" xml:space="preserve"><value>In your list</value></data>
+
+	<data name="Retry" xml:space="preserve"><value>Retry</value></data>
+	<data name="Card_Listen" xml:space="preserve"><value>Listen</value></data>
+	<data name="Card_Watch" xml:space="preserve"><value>Watch</value></data>
+	<data name="Card_Download" xml:space="preserve"><value>Download</value></data>
+
 
 </root>

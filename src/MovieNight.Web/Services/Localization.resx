@@ -193,4 +193,49 @@
 	<data name="Theme_Background" xml:space="preserve"><value>Фон</value></data>
 	<data name="Theme_Surface" xml:space="preserve"><value>Панели</value></data>
 	<data name="Type_Series" xml:space="preserve"><value>Сериал</value></data>
+
+	<!-- ===== Навигация и плейлисты ===== -->
+	<data name="Nav_Music" xml:space="preserve"><value>Музыка</value></data>
+	<data name="Nav_Clips" xml:space="preserve"><value>Клипы</value></data>
+
+	<data name="Music_PageTitle" xml:space="preserve"><value>Музыка</value></data>
+	<data name="Clips_PageTitle" xml:space="preserve"><value>Клипы</value></data>
+
+	<data name="Playlist_Empty_Title" xml:space="preserve"><value>Здесь пока пусто</value></data>
+	<data name="Playlist_Empty_Text" xml:space="preserve"><value>Добавьте музыку и клипы из каталога</value></data>
+	<data name="Playlist_Open" xml:space="preserve"><value>Открыть</value></data>
+
+	<data name="Service_Unavailable_Title" xml:space="preserve"><value>Сервис недоступен</value></data>
+	
+	<!-- ===== Плеер ===== -->
+	<data name="Player_NoSource" xml:space="preserve"><value>Источник не выбран</value></data>
+	<data name="Player_Trailer" xml:space="preserve"><value>Трейлер</value></data>
+
+	<!-- ===== Трекер (страница карточки) ===== -->
+	<data name="Track_MyList" xml:space="preserve"><value>Мой список</value></data>
+	<data name="Track_AddPlanned" xml:space="preserve"><value>Буду смотреть</value></data>
+	<data name="Track_AddWatching" xml:space="preserve"><value>Смотрю</value></data>
+	<data name="Track_AddWatched" xml:space="preserve"><value>Посмотрел</value></data>
+	<data name="Track_InList" xml:space="preserve"><value>В списке</value></data>
+	<data name="Track_Remove" xml:space="preserve"><value>Убрать из списка</value></data>
+	<data name="Track_Score_Placeholder" xml:space="preserve"><value>1–10</value></data>
+
+	<!-- ===== Загрузка файла ===== -->
+	<data name="Upload_Title" xml:space="preserve"><value>Загрузить файл</value></data>
+	<data name="Upload_ChooseFile" xml:space="preserve"><value>Выбрать файл</value></data>
+	<data name="Upload_NoFile" xml:space="preserve"><value>файл не выбран</value></data>
+	<data name="Upload_Button" xml:space="preserve"><value>Загрузить</value></data>
+
+	<!-- ===== Ссылки ===== -->
+	<data name="Link_Kinopoisk" xml:space="preserve"><value>Кинопоиск</value></data>
+	
+	<data name="Catalog_Title" xml:space="preserve"><value>Каталог MovieNight</value></data>
+	<data name="Catalog_Subtitle" xml:space="preserve"><value>Фильмы, сериалы, музыка и клипы — всё в одном месте</value></data>
+
+	<data name="Retry" xml:space="preserve"><value>Повторить</value></data>
+	<data name="Card_Listen" xml:space="preserve"><value>Прослушать</value></data>
+	<data name="Card_Watch" xml:space="preserve"><value>Посмотреть</value></data>
+	<data name="Card_Download" xml:space="preserve"><value>Скачать</value></data>
+
+
 </root>

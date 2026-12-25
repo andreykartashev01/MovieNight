@@ -13,7 +13,9 @@ public class CardVM
     public string RatingText { get; set; } = "";
     public string ShortDescription { get; set; } = "";
     public string DetailsUrl { get; set; } = "";
-    public string? PosterUrl { get; set; }   // ← новое: постер из API
+    public string? PosterUrl { get; set; }
+    public string? PlayUrl { get; set; }
+    public string? DownloadUrl { get; set; }    
 }
 
 public class ChipVM

@@ -1,7 +1,7 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MovieNight.Api.Data;
 using MovieNight.Api.Services;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,11 +20,9 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<KinopoiskService>(c => c.Timeout = TimeSpan.FromSeconds(10));
-
-
-builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<KinoService>(c => c.Timeout = TimeSpan.FromSeconds(20));
 builder.Services.AddScoped<MediaSyncService>();
+builder.Services.AddScoped<SeedService>();
 
 var app = builder.Build();
 
@@ -47,7 +45,7 @@ using (var scope = app.Services.CreateScope())
     // Демо-данные сидера этому не мешают: проверяем именно по ExternalId.
     try
     {
-        if (!await db.MediaItems.AnyAsync(m => m.ExternalId.StartsWith("kp-")))
+        if (!await db.MediaItems.AnyAsync(m => m.ExternalId != null && m.ExternalId.StartsWith("kp-")))
         {
             var sync = scope.ServiceProvider.GetRequiredService<MediaSyncService>();
             var kino = scope.ServiceProvider.GetRequiredService<KinoService>();
@@ -58,6 +56,16 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         app.Logger.LogWarning(ex, "Не удалось наполнить каталог из Кинопоиска — запустится при следующем старте");
+    }
+
+    // Догружаем музыку (Wikimedia Commons) и клипы (Rutube), если их ещё нет.
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<SeedService>().SeedIfEmptyAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogWarning(ex, "Не удалось дозаполнить каталог музыкой и клипами — запустится при следующем старте");
     }
 }
 

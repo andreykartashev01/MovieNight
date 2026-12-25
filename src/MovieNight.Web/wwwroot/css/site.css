@@ -308,6 +308,60 @@ a {
     position: relative; /* поверх постера */
 }
 
+/* ---------- Значки Play/Download на плашке постера ---------- */
+:root {
+    --pill-bg: rgba(255, 255, 255, .92); /* тёмная тема: светлая плашка */
+    --pill-fg: #17171f;
+}
+
+[data-theme="light"] {
+    --pill-bg: rgba(23, 23, 31, .85); /* светлая тема: тёмная плашка */
+    --pill-fg: #ffffff;
+}
+
+/* контейнер кнопок: в углу постера, показывается при наведении */
+.card-hover {
+    position: absolute;
+    inset: 0; /* растягиваем на всю плашку */
+    display: flex;
+    align-items: center; /* по вертикали — центр */
+    justify-content: center; /* по горизонтали — центр */
+    gap: .4rem;
+    opacity: 0;
+    transition: opacity .15s;
+    z-index: 2;
+}
+
+.card:hover .card-hover,
+.card:focus-within .card-hover {
+    opacity: 1;
+}
+
+.hover-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-size: .8rem;
+    line-height: 1;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .12s, box-shadow .15s;
+}
+
+    .hover-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    }
+
+
+
 .card-rating {
     position: absolute;
     top: .6rem;
@@ -921,3 +975,124 @@ a {
         cursor: pointer;
         padding: 2px;
     }
+/* ---------- Плейлист ---------- */
+.playlist-player {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1.4rem;
+}
+
+.playlist-now {
+    color: var(--muted);
+    margin: .6rem 0 0;
+}
+
+.playlist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.playlist-item {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: .7rem 1rem;
+    cursor: pointer;
+    transition: border-color .15s, transform .12s;
+}
+
+    .playlist-item:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+    }
+
+    .playlist-item.playing {
+        border-color: var(--accent);
+    }
+
+        .playlist-item.playing .playlist-num {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+    .playlist-item.locked {
+        opacity: .55;
+        cursor: default;
+    }
+
+.playlist-num {
+    color: var(--muted);
+    min-width: 1.6rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.playlist-name {
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.playlist-meta {
+    color: var(--muted);
+    font-size: .82rem;
+    white-space: nowrap;
+}
+/* ---------- Мини-видео в углу ---------- */
+.mini-video {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 95;
+    width: min(360px, 60vw);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+    .mini-video video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000;
+    }
+
+.mini-video-bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .45rem .7rem;
+}
+
+.player-embed {
+    aspect-ratio: 16 / 9;
+}
+
+.player-embed iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+    .mini-video {
+        width: calc(100vw - 1.6rem);
+        right: .8rem;
+        bottom: .8rem;
+    }
+}

@@ -1,68 +1,114 @@
-@model MovieNight.Web.Models.CatalogVM
+@model CatalogVM
+@using MovieNight.Web.Models
+@{
+    ViewData["Title"] = L("Catalog_Title");
+}
 
-<section class="section">
-    <h1 class="section-title">@L("Nav_Catalog")</h1>
-
-    <form class="searchbar" method="get" action="/Catalog">
-        <input type="text" name="q" value="@Model.Query" placeholder="@L("Search_Placeholder")" />
-        <input type="hidden" name="type" value="@Model.Type" />
-        <input type="hidden" name="sort" value="@Model.Sort" />
-        <button type="submit" class="btn btn-primary btn-search">@L("Search_Button")</button>
-    </form>
-
-    <div class="chips">
-        @foreach (var chip in Model.TypeChips)
-        {
-            <a class="chip @(chip.Active ? "chip-active" : "")"
-               href="/Catalog?q=@Uri.EscapeDataString(Model.Query)&type=@chip.Value&sort=@Model.Sort">@chip.Label</a>
-        }
-    </div>
-
-    <div class="chips">
-        @foreach (var chip in Model.SortChips)
-        {
-            <a class="chip @(chip.Active ? "chip-active" : "")"
-               href="/Catalog?q=@Uri.EscapeDataString(Model.Query)&type=@Model.Type&sort=@chip.Value">@chip.Label</a>
-        }
-    </div>
-
-    <p class="results-count">@Model.ResultsText</p>
-
-    @if (Model.ServiceUnavailable)
-    {
-        <div class="empty">
-            <div class="empty-icon">🛰️</div>
-            <h2>@L("Service_Unavailable")</h2>
-            <p>@L("Service_Unavailable_Text")</p>
-            <a class="btn btn-primary" href="/Catalog">@L("Try_Again")</a>
-        </div>
-    }
-    else if (!Model.Cards.Any())
-    {
-        <div class="empty">
-            <div class="empty-icon">🔍</div>
-            <h2>@L("Empty_Title")</h2>
-            <p>@L("Empty_Text")</p>
-            <a class="btn btn-primary" href="/Catalog">@L("Btn_Reset")</a>
-        </div>
-    }
-    else
-    {
-        <div class="grid">
-            @foreach (var card in Model.Cards)
-            {
-                <a class="card" href="@card.DetailsUrl">
-                    <div class="card-cover cover-@card.TypeKey">
-                        <span class="card-type">@L(card.TypeKey)</span>
-                        <span class="card-rating">★ @card.RatingText</span>
-                    </div>
-                    <div class="card-body">
-                        <h3>@card.Title</h3>
-                        <p class="card-meta">@card.MetaText</p>
-                        <p class="card-desc">@card.ShortDescription</p>
-                    </div>
-                </a>
-            }
-        </div>
-    }
+<section class="hero">
+    <h1>@L("Catalog_Title")</h1>
+    <p class="hero-sub">@L("Catalog_Subtitle")</p>
 </section>
+
+@* Поиск-капсула: сохраняем type и sort при вводе запроса *@
+<form asp-action="Index" method="get" class="searchbar">
+    <input type="text" name="q" value="@Model.Query"
+           placeholder="@L("Search_Placeholder")" autocomplete="off" />
+    <input type="hidden" name="type" value="@Model.Type" />
+    <input type="hidden" name="sort" value="@Model.Sort" />
+    <button type="submit" class="btn btn-primary btn-search">@L("Search_Button")</button>
+</form>
+
+@* Чипы типов: movie | music | video | all *@
+<div class="chips">
+    @foreach (var t in Model.TypeChips)
+    {
+        <a asp-action="Index"
+           asp-route-q="@Model.Query"
+           asp-route-type="@t.Value"
+           asp-route-sort="@Model.Sort"
+           class="chip @(t.Active ? "chip-active" : null)">@t.Label</a>
+    }
+</div>
+
+@* Чипы сортировки *@
+<div class="chips">
+    @foreach (var s in Model.SortChips)
+    {
+        <a asp-action="Index"
+           asp-route-q="@Model.Query"
+           asp-route-type="@Model.Type"
+           asp-route-sort="@s.Value"
+           class="chip @(s.Active ? "chip-active" : null)">@s.Label</a>
+    }
+</div>
+
+@if (Model.ServiceUnavailable)
+{
+    <div class="empty">
+        <div class="empty-icon">🛠️</div>
+        <h2>@L("Service_Unavailable_Title")</h2>
+        <p>@L("Service_Unavailable_Text")</p>
+        <a href="/Catalog" class="btn">@L("Retry")</a>
+    </div>
+}
+else if (Model.Cards.Count == 0)
+{
+    <div class="empty">
+        <div class="empty-icon">🍿</div>
+        <h2>@L("Empty_Title")</h2>
+        <p>@L("Empty_Text")</p>
+    </div>
+}
+else
+{
+    <div class="results-count">@Model.ResultsText</div>
+
+    <div class="grid">
+        @foreach (var c in Model.Cards)
+        {
+            <a href="@c.DetailsUrl" class="card">
+                <div class="card-cover cover-@c.TypeKey">
+                    @if (!string.IsNullOrEmpty(c.PosterUrl))
+                    {
+                        <img class="card-poster" src="@c.PosterUrl" alt="@c.Title" loading="lazy" />
+                    }
+
+                    <span class="card-type">@L(c.TypeKey)</span>
+
+                    @if (!string.IsNullOrEmpty(c.RatingText))
+                    {
+                        <span class="card-rating">★ @c.RatingText</span>
+                    }
+
+                    @* Кнопки при наведении: ▶ прослушать/посмотреть, ⬇ скачать *@
+                    @if (c.PlayUrl is not null || c.DownloadUrl is not null)
+                    {
+                        <span class="card-hover">
+                            @if (c.PlayUrl is not null)
+                            {
+                                <span class="hover-btn hover-play" role="button" tabindex="0"
+                                      data-src="@c.PlayUrl" data-title="@c.Title"
+                                      data-type='@(c.TypeKey == "Type_music" ? "audio" : "video")'
+                                      title="@(c.TypeKey == "Type_music" ? L("Card_Listen") : L("Card_Watch"))">▶</span>
+                            }
+                            @if (c.DownloadUrl is not null)
+                            {
+                                <span class="hover-btn hover-dl" role="button" tabindex="0"
+                                      data-url="@c.DownloadUrl" title="@L("Card_Download")">⬇</span>
+                            }
+                        </span>
+                    }
+                </div>
+
+                <div class="card-body">
+                    <h3>@c.Title</h3>
+                    <div class="card-meta">@c.MetaText</div>
+                    @if (!string.IsNullOrEmpty(c.ShortDescription))
+                    {
+                        <p class="card-desc">@c.ShortDescription</p>
+                    }
+                </div>
+            </a>
+        }
+    </div>
+}

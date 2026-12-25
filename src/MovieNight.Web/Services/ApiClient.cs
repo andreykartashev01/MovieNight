@@ -156,4 +156,19 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
         }
     }
 
+    /// <summary>Догрузить новые фильмы на стороне Api. Ошибки не всплывают выше.</summary>
+    public async Task<bool> RefreshAsync(int count)
+    {
+        try
+        {
+            var resp = await http.PostAsync($"media/refresh?count={count}", content: null);
+            return resp.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "API недоступен (refresh)");
+            return false;
+        }
+    }
+
 }

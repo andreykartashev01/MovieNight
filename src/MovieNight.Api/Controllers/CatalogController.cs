@@ -17,13 +17,17 @@ public class CatalogController(AppDbContext db, KinopoiskService kp) : Controlle
         if (!string.IsNullOrWhiteSpace(search))
             q = q.Where(x => x.Title.Contains(search));
         if (!string.IsNullOrWhiteSpace(type))
-            q = q.Where(x => x.Type == type);
+        {
+            var tk = type.StartsWith("Type_") ? type : "Type_" + type;
+            q = q.Where(x => x.TypeKey == tk);
+        }
 
         q = sort switch
         {
             "title" => q.OrderBy(x => x.Title),
-            "-title" => q.OrderByDescending(x => x.Title),
-            _ => q.OrderBy(x => x.Id)
+            "rating" => q.OrderByDescending(x => x.Rating),
+            "year" => q.OrderByDescending(x => x.Year),
+            _ => q.OrderBy(x => x.Id)   // popular — по умолчанию
         };
 
         return Ok(await q.ToListAsync());

@@ -6,17 +6,23 @@ namespace MovieNight.Web.Services;
 /// <summary>Готовит view-модели: во вьюхах не остаётся ни строчки логики.</summary>
 public static class Mapper
 {
-        
     public static CardVM ToCard(MediaItem m) => new()
     {
         Id = m.Id,
         Title = m.Title,
-        TypeKey = "Type_" + Cap(NormalizeType(m.Type)),    
+        TypeKey = "Type_" + Cap(NormalizeType(m.TypeKey)),
         MetaText = $"{m.Year} · {m.Genre}",
-        RatingText = m.Rating.ToString("0.0"),
+        RatingText = m.Rating?.ToString("0.0") ?? "",
         ShortDescription = FirstSentence(m.Description),
         DetailsUrl = "/Catalog/Details/" + m.Id,
-        PosterUrl = m.PosterUrl
+        PosterUrl = m.PosterUrl,
+
+        PlayUrl = m.DownloadLinks.Count > 0
+            ? m.DownloadLinks.First().Value.Replace("/Download/", "/Stream/")
+            : !string.IsNullOrEmpty(m.PlayerUrl) ? m.PlayerUrl
+            : m.FileUrl,
+
+        DownloadUrl = m.DownloadLinks.Count > 0 ? m.DownloadLinks.First().Value : null
     };
 
     public static DetailsVM ToDetails(MediaItem m)
@@ -32,29 +38,35 @@ public static class Mapper
                 Url = $"https://www.kinopoisk.ru/film/{m.ExternalId[3..]}/"
             });
 
+        var firstLink = m.DownloadLinks.Count > 0 ? m.DownloadLinks.First().Value : null;
+        var play = m.DownloadLinks.Count > 0
+            ? m.DownloadLinks.First().Value
+            : m.FileUrl;
+        
         return new DetailsVM
         {
             Card = ToCard(m),
             FullDescription = string.IsNullOrWhiteSpace(m.Description) ? "Описание пока не заполнено." : m.Description,
             TrailerUrl = m.TrailerUrl,
-            PlayerUrl = BuildPlayerUrl(m.ExternalId),
-            FileUrl = m.DownloadLinks.Count > 0
-                ? m.DownloadLinks.First().Value.Replace("/Download/", "/Stream/")
-                : null,
+            // Сначала embed из карточки (клипы Rutube), иначе собираем по ExternalId
+            PlayerUrl = m.PlayerUrl ?? BuildPlayerUrl(m.ExternalId),
+            FileUrl = play is not null && play.StartsWith('/')
+                ? play.Replace("/Download/", "/Stream/")
+                : play is not null && play.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? play   // прямой внешний MP3 — можно в <audio>
+                : null,  // эмбеды играют через PlayerUrl, прямые страницы — нет
 
-            WatchLinks = links,   // ← теперь здесь наша расширенная коллекция
+            WatchLinks = links,
             DownloadLinks = m.DownloadLinks.Select(kv => new LinkVM { Label = kv.Key, Url = kv.Value }).ToList(),
             StatusOptions =
             [
-            new() { Label = L("Status_Planned"), Value = "planned" },
-            new() { Label = L("Status_Watching"), Value = "watching" },
-            new() { Label = L("Status_Watched"), Value = "watched" },
-            new() { Label = L("Status_Dropped"), Value = "dropped" }
+                new() { Label = Loc.L("Status_Planned"), Value = "planned" },
+                new() { Label = Loc.L("Status_Watching"), Value = "watching" },
+                new() { Label = Loc.L("Status_Watched"), Value = "watched" },
+                new() { Label = Loc.L("Status_Dropped"), Value = "dropped" }
             ]
         };
     }
-
-
 
     public static List<ChipVM> TypeChips(string current) =>
     [
@@ -86,21 +98,26 @@ public static class Mapper
         {
             Id = t.Id,
             Title = t.MediaItem?.Title ?? "?",
-            TypeKey = "Type_" + Cap(NormalizeType(t.MediaItem?.Type ?? "movie")),
+            TypeKey = "Type_" + Cap(NormalizeType(t.MediaItem?.TypeKey)),
             StatusLabel = statusLabel,
             StatusKey = t.Status,
             ScoreText = t.Score is int s
-        ? new string('★', Math.Clamp(s, 0, 10)) + new string('☆', Math.Clamp(10 - s, 0, 10))
-        : "",
+                ? new string('★', Math.Clamp(s, 0, 10)) + new string('☆', Math.Clamp(10 - s, 0, 10))
+                : "",
             Note = t.Note ?? "",
             MediaItemId = t.MediaItem?.Id ?? 0
         };
     }
 
     private static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
     private static string NormalizeType(string? type)
     {
-        var raw = (type ?? "").Trim().ToLowerInvariant();
+        var raw = (type ?? "").Trim();
+        // Срезаем префикс "Type_", если на вход пришла готовая TypeKey
+        if (raw.StartsWith("Type_", StringComparison.OrdinalIgnoreCase))
+            raw = raw[5..];
+        raw = raw.ToLowerInvariant();
         return raw switch
         {
             "movie" or "film" or "фильм" => "movie",

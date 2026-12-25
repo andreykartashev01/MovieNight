@@ -14,6 +14,7 @@ builder.Services.AddHttpClient<ApiClient>(c =>
     c.BaseAddress = new Uri(baseUrl);
 });
 
+
 var supportedCultures = new[] { "ru", "en" };
 
 builder.Services.Configure<RequestLocalizationOptions>(options =>

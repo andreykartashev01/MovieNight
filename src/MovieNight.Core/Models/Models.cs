@@ -1,51 +1,60 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace MovieNight.Core.Models;
 
-/// <summary>Единица каталога: фильм, сериал, музыка, клип.</summary>
+/// <summary>Карточка медиа: фильм, музыка или клип.</summary>
 public class MediaItem
 {
     public int Id { get; set; }
 
-    /// <summary>Идентификатор во внешнем источнике, например "kp-363". Пусто — локальная запись.</summary>
-    [MaxLength(64)]
-    public string ExternalId { get; set; } = "";
+    /// <summary>Type_movie | Type_music | Type_video | Type_series</summary>
+    public string TypeKey { get; set; } = "";
 
     public string Title { get; set; } = "";
+    public string? OriginalTitle { get; set; }   // название на языке оригинала
+    public int? Year { get; set; }
+    public string? Genre { get; set; }           // "драма, фантастика"
+    public string? Description { get; set; }
+    public double? Rating { get; set; }          // 0–10
 
-    /// <summary>Тип контента: movie | series | music | video.</summary>
-    public string Type { get; set; } = "movie";
+    /// <summary>id во внешнем источнике ("kp-…"); у ручных карточек пустой.</summary>
+    public string? ExternalId { get; set; }
 
-    public int Year { get; set; }
-    public double Rating { get; set; }
-    public string Genre { get; set; } = "";
-    public string Description { get; set; } = "";
-
-    [MaxLength(512)]
     public string? PosterUrl { get; set; }
 
-    [MaxLength(512)]
+    /// <summary>Embed-плеер (Rutube) — играет через iframe.</summary>
+    public string? PlayerUrl { get; set; }
+
+    /// <summary>Трейлер mp4 — обычный тег video.</summary>
     public string? TrailerUrl { get; set; }
 
-    // Словари хранятся в SQL как JSON (см. ValueConverter в DbContext)
+    /// <summary>Собственный загруженный файл.</summary>
+    public string? FileUrl { get; set; }
+
+    /// <summary>Ссылки на просмотр онлайн: название → URL.</summary>
     public Dictionary<string, string> WatchLinks { get; set; } = new();
+
+    /// <summary>Прямые ссылки для скачивания: формат → URL.</summary>
     public Dictionary<string, string> DownloadLinks { get; set; } = new();
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
-/// <summary>Запись личного трекера: статус просмотра + оценка + заметка.</summary>
+/// <summary>Запись трекера: что пользователь смотрит/слушал и что поставил.</summary>
 public class TrackEntry
 {
     public int Id { get; set; }
-    public int MediaItemId { get; set; }
 
-    /// <summary>Статус: planned | watching | watched | dropped.</summary>
+    /// <summary>id карточки из MediaItem.</summary>
+    public int MediaItemId { get; set; }
+    public MediaItem? MediaItem { get; set; }
+
+    /// <summary>planned | watching | watched | dropped</summary>
     public string Status { get; set; } = "planned";
 
-    /// <summary>Оценка 1..5, null — ещё не оценено.</summary>
+    /// <summary>Оценка 1–10; null — не оценено.</summary>
     public int? Score { get; set; }
 
-    public string? Note { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string Note { get; set; } = "";
 
-    public MediaItem? MediaItem { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 }

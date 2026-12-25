@@ -1,0 +1,55 @@
+﻿@model MovieNight.Web.Models.PlaylistVM
+
+<section class="section">
+    <h1 class="section-title">@Model.Title</h1>
+
+    @if (Model.ServiceUnavailable)
+    {
+        <div class="empty">
+            <div class="empty-icon">🎧</div>
+            <h2>@L("Service_Unavailable_Title")</h2>
+            <p>@L("Service_Unavailable_Text")</p>
+        </div>
+    }
+    else if (Model.Tracks.Count == 0)
+    {
+        <div class="empty">
+            <div class="empty-icon">🎶</div>
+            <h2>@L("Playlist_Empty_Title")</h2>
+            <p>@L("Playlist_Empty_Text")</p>
+            <a class="btn btn-primary" href="/Catalog">@L("Nav_Catalog")</a>
+        </div>
+    }
+    else
+    {
+        <div class="playlist-player">
+            @if (Model.IsVideo)
+            {
+                <video id="playlistPlayer" class="player" controls playsinline></video>
+                <div id="playlistEmbed" class="player-embed" hidden></div>
+            }
+            else
+            {
+                <audio id="playlistPlayer" class="player" controls></audio>
+            }
+            <p class="playlist-now">▶ <span id="playlistNow">—</span></p>
+        </div>
+
+        var n = 0;
+
+        <ol class="playlist">
+            @foreach (var t in Model.Tracks)
+            {
+                n++;
+                var playable = !string.IsNullOrEmpty(t.PlayUrl);
+                <li class="playlist-item @(playable ? "" : "locked")"
+                    data-id="@t.Id" data-src="@t.PlayUrl" data-title="@t.Title">
+                    <span class="playlist-num">@n</span>
+                    <span class="playlist-name">@t.Title</span>
+                    <span class="playlist-meta">@t.MetaText</span>
+                    <a class="btn btn-ghost btn-small" href="@t.DetailsUrl">@L("Playlist_Open")</a>
+                </li>
+            }
+        </ol>
+    }
+</section>

@@ -34,7 +34,7 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
         }
 
         return View(new CatalogVM
-        {   
+        {
             Cards = items.Select(Mapper.ToCard).ToList(),
             Query = q,
             Type = type,
@@ -42,6 +42,25 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
             TypeChips = Mapper.TypeChips(type),
             SortChips = Mapper.SortChips(sort),
             ResultsText = string.Format(sr["Results_Count"], items.Count)
+        });
+    }
+
+    // ---------- Плейлисты: Музыка и Клипы ----------
+
+    public async Task<IActionResult> Music() => await PlaylistView("music", "Music_PageTitle");
+
+    public async Task<IActionResult> Clips() => await PlaylistView("video", "Clips_PageTitle");
+
+    private async Task<IActionResult> PlaylistView(string type, string titleKey)
+    {
+        var items = await api.GetItemsAsync(search: null, type: type, sort: "popular");
+
+        return View("Playlist", new PlaylistVM
+        {
+            Title = sr[titleKey],
+            IsVideo = type == "video",
+            Tracks = items is null ? [] : items.Select(Mapper.ToCard).ToList(),
+            ServiceUnavailable = items is null
         });
     }
 
@@ -62,5 +81,12 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
         vm.Track = (await api.GetTrackAsync())?.FirstOrDefault(t => t.MediaItemId == id);
 
         return View(vm);
+    }
+
+    [HttpGet("refresh")]
+    public async Task<IActionResult> Refresh(int count = 50)
+    {
+        await api.RefreshAsync(count);
+        return RedirectToAction("Index");
     }
 }

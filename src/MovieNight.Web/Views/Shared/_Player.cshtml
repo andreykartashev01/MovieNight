@@ -1,14 +1,22 @@
 ﻿@model string?
 @{
-    // Файл идёт через /Stream/ — наш; всё остальное (rt-, vk-, yt-) — внешний embed
+    // /Stream/ — наш файл; всё остальное (embed или внешняя ссылка)
     var isFile = !string.IsNullOrEmpty(Model) && Model.Contains("/Stream/");
     var path = Model?.Split('?')[0] ?? "";
     var ext = System.IO.Path.GetExtension(path).ToLowerInvariant();
+    var isAudioExt = ext is ".mp3" or ".ogg" or ".wav" or ".flac";
 }
 
 @if (string.IsNullOrEmpty(Model))
 {
     @* нечего показывать — блок не рисуется *@
+}
+else if (isAudioExt)
+{
+    <audio class="player" controls preload="metadata"
+           style="width:100%;border-radius:14px;background:#000">
+        <source src="@Model" />
+    </audio>
 }
 else if (isFile && (ext == ".mp4" || ext == ".webm"))
 {

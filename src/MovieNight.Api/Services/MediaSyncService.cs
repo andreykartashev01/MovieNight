@@ -26,7 +26,7 @@ public class MediaSyncService(AppDbContext db)
                 db.MediaItems.Add(entity);
             }
 
-            entity.Type = info.TypeKey;
+            entity.TypeKey = ToTypeKey(info.TypeKey);
             entity.Title = info.Title;
             entity.Year = info.Year;
             entity.Rating = info.Rating;
@@ -40,5 +40,19 @@ public class MediaSyncService(AppDbContext db)
         }
         await db.SaveChangesAsync();
         return count;
+    }
+
+    /// <summary>Приводит тип из внешнего источника к формату "Type_movie" | "Type_series" | "Type_music" | "Type_video".</summary>
+    private static string ToTypeKey(string? raw)
+    {
+        var t = (raw ?? "").Trim().ToLowerInvariant();
+        if (t.StartsWith("Type_")) t = t[5..];
+        return t switch
+        {
+            "series" or "tv" or "сериал" => "Type_series",
+            "music" or "track" or "album" => "Type_music",
+            "video" or "clip" => "Type_video",
+            _ => "Type_movie"
+        };
     }
 }

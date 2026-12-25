@@ -1,6 +1,10 @@
 @{
     var path = Context.Request.Path.Value?.ToLowerInvariant() ?? "";
     var returnUrl = Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString);
+
+    var isMusic = path.StartsWith("/catalog/music");
+    var isClips = path.StartsWith("/catalog/clips");
+    var isCatalog = path.StartsWith("/catalog") && !isMusic && !isClips;
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
@@ -47,13 +51,25 @@
 
     <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
     <script src="https://cdn.plyr.io/3.7.8/plyr.js" defer></script>
+
+    <!-- Мини-видео: просмотр с карточек -->
+    <div class="mini-video" id="miniVideoBox" hidden>
+        <video id="miniVideo" playsinline preload="none"></video>
+        <div class="mini-video-bar">
+            <span class="btn btn-icon" id="miniVToggle" role="button" title="Play/Pause">▶</span>
+            <span class="mini-title" id="miniVTitle"></span>
+            <span class="btn btn-icon" id="miniVClose" role="button" title="Close">✕</span>
+        </div>
+    </div>
 </head>
 <body>
     <header class="topbar">
         <a class="logo" href="/"><span class="logo-mark">◉</span> @L("Brand")</a>
 
         <nav class="nav">
-            <a href="/Catalog" class="@(path.StartsWith("/catalog") ? "active" : "")">@L("Nav_Catalog")</a>
+            <a href="/Catalog" class="@(isCatalog ? "active" : "")">@L("Nav_Catalog")</a>
+            <a href="/Catalog/Music" class="@(isMusic ? "active" : "")">@L("Nav_Music")</a>
+            <a href="/Catalog/Clips" class="@(isClips ? "active" : "")">@L("Nav_Clips")</a>
             <a href="/Lists" class="@(path.StartsWith("/lists") ? "active" : "")">@L("Nav_Lists")</a>
         </nav>
 

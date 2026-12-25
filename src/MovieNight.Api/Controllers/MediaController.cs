@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using MovieNight.Api.Data;
+using MovieNight.Api.Services;
 
 namespace MovieNight.Api.Controllers;
 
 [ApiController]
 [Route("Media")]
-public class MediaController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
+public class MediaController(AppDbContext db, IWebHostEnvironment env, SeedService seed) : ControllerBase
 {
     private static readonly string[] AllowedExt = [".mp4", ".webm", ".mp3", ".wav", ".ogg"];
     private const long MaxFileBytes = 200 * 1024 * 1024;
@@ -91,4 +92,12 @@ public class MediaController(AppDbContext db, IWebHostEnvironment env) : Control
         var original = item.DownloadLinks.FirstOrDefault(kv => kv.Value.Contains(f)).Key;
         return PhysicalFile(path, "application/octet-stream", fileDownloadName: original);
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(int count = 50)
+    {
+        var added = await seed.RefreshNewMoviesAsync(count);
+        return Ok(new { added });
+    }
+
 }
