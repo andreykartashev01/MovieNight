@@ -73,5 +73,26 @@ public class AppDbContext : DbContext
             .WithMany()
             .HasForeignKey(x => x.MediaItemId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Category>(b =>
+        {
+            b.HasIndex(c => c.Slug).IsUnique();
+            b.HasData(
+                new Category { Id = 1, Slug = "rock", Title = "Рок", TitleEn = "Rock" },
+                new Category { Id = 2, Slug = "pop", Title = "Поп", TitleEn = "Pop" },
+                new Category { Id = 3, Slug = "classical", Title = "Классика", TitleEn = "Classical" },
+                new Category { Id = 4, Slug = "electronic", Title = "Электро", TitleEn = "Electronic" },
+                new Category { Id = 5, Slug = "jazz", Title = "Джаз", TitleEn = "Jazz" },
+                new Category { Id = 6, Slug = "hiphop", Title = "Хип-хоп", TitleEn = "Hip-hop" },
+                new Category { Id = 7, Slug = "soundtrack", Title = "Саундтрек", TitleEn = "Soundtrack" },
+                new Category { Id = 8, Slug = "action", Title = "Боевик", TitleEn = "Action" },
+                new Category { Id = 9, Slug = "comedy", Title = "Комедия", TitleEn = "Comedy" },
+                new Category { Id = 10, Slug = "drama", Title = "Драма", TitleEn = "Drama" },
+                new Category { Id = 11, Slug = "thriller", Title = "Триллер", TitleEn = "Thriller" },
+                new Category { Id = 12, Slug = "scifi", Title = "Фантастика", TitleEn = "Sci-fi" },
+                new Category { Id = 13, Slug = "documentary", Title = "Документальное", TitleEn = "Documentary" },
+                new Category { Id = 14, Slug = "animation", Title = "Анимация", TitleEn = "Animation" }
+            );
+        });
     }
 }

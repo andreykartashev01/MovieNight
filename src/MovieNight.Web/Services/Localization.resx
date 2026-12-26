@@ -236,6 +236,14 @@
 	<data name="Card_Listen" xml:space="preserve"><value>Прослушать</value></data>
 	<data name="Card_Watch" xml:space="preserve"><value>Посмотреть</value></data>
 	<data name="Card_Download" xml:space="preserve"><value>Скачать</value></data>
+	<data name="Watch_Where" xml:space="preserve"><value>Где посмотреть</value></data>
+	<data name="Download_Where" xml:space="preserve"><value>Где скачать</value></data>
+
+	<data name="Nav_Collect" xml:space="preserve"><value>Медиа</value></data>
+	<data name="Collect_Title" xml:space="preserve"><value>Собрать новый контент</value></data>
+	<data name="Collect_Category" xml:space="preserve"><value>Категория</value></data>
+	<data name="Collect_Button" xml:space="preserve"><value>Собрать</value></data>
+	<data name="Collect_Report" xml:space="preserve"><value>Найдено {0}, добавлено {1}, пропущено {2}</value></data>
 
 
 </root>

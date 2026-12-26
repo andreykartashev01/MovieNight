@@ -94,7 +94,8 @@ else
                             @if (c.DownloadUrl is not null)
                             {
                                 <span class="hover-btn hover-dl" role="button" tabindex="0"
-                                      data-url="@c.DownloadUrl" title="@L("Card_Download")">⬇</span>
+                                      data-url="@c.DownloadUrl" data-title="@c.Title"
+                                      title="@L("Card_Download")">⬇</span>                                
                             }
                         </span>
                     }

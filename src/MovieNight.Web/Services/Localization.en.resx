@@ -237,6 +237,14 @@
 	<data name="Card_Listen" xml:space="preserve"><value>Listen</value></data>
 	<data name="Card_Watch" xml:space="preserve"><value>Watch</value></data>
 	<data name="Card_Download" xml:space="preserve"><value>Download</value></data>
+	<data name="Watch_Where" xml:space="preserve"><value>Where to watch</value></data>
+	<data name="Download_Where" xml:space="preserve"><value>Where to download</value></data>
+
+	<data name="Nav_Collect" xml:space="preserve"><value>Media</value></data>
+	<data name="Collect_Title" xml:space="preserve"><value>Get new content</value></data>
+	<data name="Collect_Category" xml:space="preserve"><value>Category</value></data>
+	<data name="Collect_Button" xml:space="preserve"><value>To get</value></data>
+	<data name="Collect_Report" xml:space="preserve"><value>Searched {0}, added {1}, lost {2}</value></data>
 
 
 </root>

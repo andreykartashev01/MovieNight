@@ -8,7 +8,8 @@ namespace MovieNight.Web.Services;
 /// <summary>Клиент к MovieNight.Api. Все ошибки сети не всплывают выше — метод возвращает null.</summary>
 public class ApiClient(HttpClient http, ILogger<ApiClient> log)
 {
-    public async Task<List<MediaItem>?> GetItemsAsync(string? search, string? type, string? sort)
+    public async Task<List<MediaItem>?> GetItemsAsync(
+     string? search, string? type, string? sort, string? category = null)
     {
         try
         {
@@ -17,6 +18,7 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
             if (!string.IsNullOrWhiteSpace(search)) parts.Add("search=" + Uri.EscapeDataString(search));
             if (!string.IsNullOrWhiteSpace(type)) parts.Add("type=" + type);
             if (!string.IsNullOrWhiteSpace(sort)) parts.Add("sort=" + sort);
+            if (!string.IsNullOrWhiteSpace(category)) parts.Add("category=" + Uri.EscapeDataString(category));
             url += string.Join("&", parts);
 
             return await http.GetFromJsonAsync<List<MediaItem>>(url);

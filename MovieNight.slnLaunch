@@ -3,11 +3,11 @@
     "Name": "Web",
     "Projects": [
       {
-        "Path": "src\\MovieNight.Core\\MovieNight.Core.csproj",
+        "Path": "src\\MovieNight.Api\\MovieNight.Api.csproj",
         "Action": "StartWithoutDebugging"
       },
       {
-        "Path": "src\\MovieNight.Api\\MovieNight.Api.csproj",
+        "Path": "src\\MovieNight.Core\\MovieNight.Core.csproj",
         "Action": "StartWithoutDebugging"
       },
       {

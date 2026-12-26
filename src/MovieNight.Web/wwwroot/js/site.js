@@ -141,3 +141,58 @@ if (playId) {
         document.addEventListener('pointerdown', resume);
     }
 }
+
+// клик по ⬇ на карточке: скачиваем файл, не давая клику всплыть до ссылки-карточки
+document.addEventListener('click', e => {
+    const dl = e.target.closest('.hover-dl, .js-download');
+    if (!dl) return;
+    const url = dl.dataset.url ?? dl.getAttribute('href');
+    if (!url) return;
+    e.preventDefault();
+    e.stopPropagation();
+    downloadFile(url, dl.dataset.title);
+});
+
+// Универсальное скачивание: пытаемся забрать файл в blob (тогда работает и для
+// внешних ссылок, если сервер отдаёт CORS), иначе открываем в новой вкладке
+
+// Универсальное скачивание: забираем файл в blob (работает при открытом CORS),
+// иначе — anchor с download (тот же origin), иначе — новая вкладка
+async function downloadFile(url, title) {
+    // чистое имя: срезаем query-строку (?utm_...) и хвост якоря
+    const base = url.split(/[?#]/)[0];
+    const ext = (base.match(/\.[a-z0-9]{2,5}$/i) || [''])[0];
+
+    // имя из title, но без мусора в конце; если расширения нет — дописываем из URL
+    let name = (title || '').replace(/[\\/:*?"<>|]/g, '').trim();
+    if (name) {
+        if (ext && !name.toLowerCase().endsWith(ext.toLowerCase())) name += ext;
+    } else {
+        name = base.split('/').pop() || 'file';
+    }
+
+    try {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(r.status);
+        const blob = await r.blob();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        return;
+    } catch { /* CORS или сеть — пробуем запасные пути */ }
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;           // сработает для наших же файлов с /Download/
+    a.target = '_blank';         // на случай кросс-домена: хотя бы откроем
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+}
+
+

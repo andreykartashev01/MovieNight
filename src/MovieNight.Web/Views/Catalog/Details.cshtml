@@ -37,7 +37,8 @@
                             <h3 class="links-title">@L("Download_Where")</h3>
                             @foreach (var link in Model.DownloadLinks)
                             {
-                                <a class="btn btn-ghost" href="@link.Url" target="_blank" rel="noopener">⬇ @link.Label</a>
+                                <a class="btn btn-ghost js-download" href="@link.Url"
+                                   data-title="@Model.Card.Title">⬇ @link.Label</a>
                             }
                         </div>
                     }
@@ -45,7 +46,7 @@
             }
 
             <div class="details-block">
-                <h3 class="links-title">Мой список</h3>
+                <h3 class="links-title">@L("Track_MyList")</h3>
                 @{
                     var track = Model.Track;
                 }
@@ -54,15 +55,15 @@
                     {
                         <form asp-controller="Track" asp-action="Add" method="post" class="track-form">
                             <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
-                            <button class="btn btn-primary" type="submit" name="status" value="planned">Буду смотреть</button>
-                            <button class="btn btn-ghost" type="submit" name="status" value="watching">Смотрю</button>
+                            <button class="btn btn-primary" type="submit" name="status" value="planned">@L("Track_AddPlanned")</button>
+                            <button class="btn btn-ghost" type="submit" name="status" value="watching">@L("Track_AddWatching")</button>
                             <button class="btn btn-ghost" type="submit" name="status" value="watched">@L("Track_AddWatched")</button>
                         </form>
                     }
                     else
                     {
                         <p class="track-status">
-                            В списке: <strong>@track.Status</strong>
+                            @L("Track_InList") <strong>@track.Status</strong>
                             @if (track.Score is int s)
                             {
                                 <span class="track-score">— @s/10</span>
@@ -72,12 +73,12 @@
                             <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
                             <input class="track-score-input" type="number" name="score" min="1" max="10"
                                    value="@(track.Score?.ToString() ?? "")" placeholder="1–10" />
-                            <button class="btn btn-ghost" type="submit" name="status" value="watching">Смотрю</button>
-                            <button class="btn btn-primary" type="submit" name="status" value="watched">Посмотрел</button>
+                            <button class="btn btn-ghost" type="submit" name="status" value="watching">@L("Track_AddWatching")</button>
+                            <button class="btn btn-primary" type="submit" name="status" value="watched">@L("Track_AddWatched")</button>
                         </form>
                         <form asp-controller="Track" asp-action="Remove" asp-route-id="@track.Id" method="post">
                             <input type="hidden" name="mediaItemId" value="@Model.Card.Id" />
-                            <button type="submit" class="btn-link">Убрать из списка</button>
+                            <button type="submit" class="btn-link">@L("Track_Remove")</button>
                         </form>
                     }
                 </section>
@@ -98,10 +99,10 @@
                     }
                     <input type="file" id="fileInput" name="file"
                            accept="@(isAudio ? ".mp3,.wav,.ogg" : ".mp4,.webm")" required hidden />                                             
-                    <label class="btn btn-primary" for="fileInput">Выбрать файл</label>
-                    <span class="file-name" id="fileName">файл не выбран</span>
+                    <label class="btn btn-primary" for="fileInput">@L("Upload_ChooseFile")</label>
+                    <span class="file-name" id="fileName">@L("Upload_NoFile")</span>
 
-                    <button class="btn btn-primary" type="submit">Загрузить</button>
+                    <button class="btn btn-primary" type="submit">@L("Upload_Button")</button>
                 </form>
             </div>
         </div>        

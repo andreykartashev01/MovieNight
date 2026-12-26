@@ -36,7 +36,34 @@ public class MediaItem
     public Dictionary<string, string> DownloadLinks { get; set; } = new();
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    /// <summary>Сквозные жанры (категории). Заполняется на стороне API через Include.</summary>
+    public List<Category> Categories { get; set; } = [];
 }
+
+/// <summary>Сквозной жанр: один и тот же «Рок» навешивается и на музыку, и на клипы, и на фильмы.</summary>
+public class Category
+{
+    public int Id { get; set; }
+
+    /// <summary>Уникальный ключ для URL и фильтров: "rock", "thriller", "electronic"…</summary>
+    public string Slug { get; set; } = "";
+
+    /// <summary>Название на русском (для культуры ru).</summary>
+    public string Title { get; set; } = "";
+
+    /// <summary>Название на английском (для остальных культур).</summary>
+    public string TitleEn { get; set; } = "";
+
+    /// <summary>Карточки с этим жанром. EF построит связующую таблицу сам.</summary>
+    public List<MediaItem> MediaItems { get; set; } = [];
+}
+
+/// <summary>Категория в ответе API списком (для чипов фильтра на вебе).</summary>
+public record CategoryDto(int Id, string Slug, string Title, string TitleEn);
+
+/// <summary>Отчёт сбора контента по категории: сколько нашлось, добавлено и пропущено как дубликаты.</summary>
+public record CollectReportDto(int Found, int Added, int Skipped);
 
 /// <summary>Запись трекера: что пользователь смотрит/слушал и что поставил.</summary>
 public class TrackEntry
