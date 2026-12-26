@@ -82,6 +82,36 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
         }
     }
 
+    /// <summary>Список категорий (жанров) из API. null — сервис недоступен.</summary>
+    public async Task<List<CategoryDto>?> GetCategoriesAsync()
+    {
+        try
+        {
+            return await http.GetFromJsonAsync<List<CategoryDto>>("api/media/categories");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Сбор контента по слагу категории. null — сервис недоступен.</summary>
+    public async Task<CollectReportDto?> CollectAsync(string slug)
+    {
+        try
+        {
+            using var resp = await http.PostAsync(
+                $"api/media/collect?cat={Uri.EscapeDataString(slug)}",
+                content: null);
+            resp.EnsureSuccessStatusCode();
+            return await resp.Content.ReadFromJsonAsync<CollectReportDto>();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            return null;
+        }
+    }
+
     public async Task<bool> MarkAsync(int id, string status, int? score = null)
     {
         try
@@ -163,7 +193,9 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> log)
     {
         try
         {
-            var resp = await http.PostAsync($"media/refresh?count={count}", content: null);
+            // ApiClient.RefreshAsync: было media/refresh, станет
+            var resp = await http.PostAsync("api/media/refresh?count=" + count, content: null);
+
             return resp.IsSuccessStatusCode;
         }
         catch (Exception ex)

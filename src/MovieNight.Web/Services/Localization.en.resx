@@ -246,5 +246,8 @@
 	<data name="Collect_Button" xml:space="preserve"><value>To get</value></data>
 	<data name="Collect_Report" xml:space="preserve"><value>Searched {0}, added {1}, lost {2}</value></data>
 
+	<data name="Filter_Type" xml:space="preserve"><value>Type</value></data>
+	<data name="Filter_Sort" xml:space="preserve"><value>Sort</value></data>
+	<data name="Filter_Genres" xml:space="preserve"><value>Genres</value></data>
 
 </root>

@@ -6,6 +6,10 @@ using MovieNight.Web.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddControllers().AddJsonOptions(o =>
+    o.JsonSerializerOptions.ReferenceHandler =
+        System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
+
 builder.Services.AddLocalization();
 
 builder.Services.AddHttpClient<ApiClient>(c =>

@@ -6,6 +6,29 @@ namespace MovieNight.Web.Controllers;
 
 public class MediaController(ApiClient api) : Controller
 {
+    // Страница «Медиа»: выбор жанра и сбор контента
+    [HttpGet]
+    public async Task<IActionResult> Index(string? status)
+    {
+        ViewBag.Status = status;
+        var categories = await api.GetCategoriesAsync();
+        return View(categories);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Collect(string? cat)
+    {
+        if (string.IsNullOrWhiteSpace(cat))
+            return RedirectToAction("Index", new { status = "Выберите жанр" });
+
+        var report = await api.CollectAsync(cat);
+        return RedirectToAction("Index", new
+        {
+            status = $"Найдено: {report.Found}, добавлено: {report.Added}, пропущено: {report.Skipped}"
+        });
+    }
+
     [HttpGet]
     public async Task<IActionResult> Download(int id, string? f)
     {
@@ -50,4 +73,5 @@ public class MediaController(ApiClient api) : Controller
 
         return Redirect($"/Catalog/Details/{mediaItemId}");
     }
+
 }

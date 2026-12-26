@@ -9,9 +9,12 @@ public static class DbSeeder
     {
         await db.Database.MigrateAsync();
 
+        await SeedCategoriesAsync(db);   // <-- справочник жанров: раньше всего
+
         await SeedCatalogAsync(db);
         await SeedMusicAsync(db);
     }
+
 
     /// <summary>Стартовые фильмы и клипы — если их ещё нет.</summary>
     private static async Task SeedCatalogAsync(AppDbContext db)
@@ -71,10 +74,7 @@ public static class DbSeeder
         PlayerUrl = "https://www.youtube.com/embed/djV11Xbc914"
     });
 
-        await db.SaveChangesAsync();
-
-
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync();      
     }
 
     /// <summary>Демо-музыка для плейлиста: открытые тестовые MP3 SoundHelix, реально играют в <audio>.</summary>
@@ -109,4 +109,32 @@ public static class DbSeeder
 
         await db.SaveChangesAsync();
     }
+
+    /// <summary>Справочник жанров: сажаем при каждом старте, если слага ещё нет.</summary>
+    private static readonly (string Slug, string Title, string TitleEn)[] CategorySeed =
+    {
+    ("comedy",    "Комедия",     "Comedy"),
+    ("drama",     "Драма",       "Drama"),
+    ("action",    "Боевик",      "Action"),
+    ("scifi",     "Фантастика",  "Sci-Fi"),
+    ("horror",    "Ужасы",       "Horror"),
+    ("animation", "Анимация",    "Animation"),
+    ("documentary", "Документальное", "Documentary"),
+    ("rock",      "Рок",         "Rock"),
+    ("pop",       "Поп",         "Pop"),
+    ("electronic","Электронная", "Electronic"),
+    ("soundtrack","Саундтрек",   "Soundtrack"),
+};
+
+    private static async Task SeedCategoriesAsync(AppDbContext db)
+    {
+        var existing = await db.Categories.Select(c => c.Slug).ToListAsync();
+        foreach (var (slug, title, titleEn) in CategorySeed)
+        {
+            if (existing.Contains(slug)) continue;
+            db.Categories.Add(new Category { Slug = slug, Title = title, TitleEn = titleEn });
+        }
+        await db.SaveChangesAsync();
+    }
+
 }

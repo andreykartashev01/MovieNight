@@ -30,6 +30,8 @@ public class AppDbContext : DbContext
     public DbSet<MediaItem> MediaItems => Set<MediaItem>();
     public DbSet<TrackEntry> TrackEntries => Set<TrackEntry>();
 
+    public DbSet<Category> Categories { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

@@ -8,7 +8,8 @@
       },
       {
         "Path": "src\\MovieNight.Core\\MovieNight.Core.csproj",
-        "Action": "StartWithoutDebugging"
+        "Action": "StartWithoutDebugging",
+        "DebugTarget": "MovieNight.Core"
       },
       {
         "Path": "src\\MovieNight.Web\\MovieNight.Web.csproj",

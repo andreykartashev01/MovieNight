@@ -1,0 +1,27 @@
+﻿@model CollectVM
+<section class="section">
+    <a class="back-link" href="/Catalog">← @L("Nav_Catalog")</a>
+    <h1>@L("Collect_Title")</h1>
+
+    @if (Model.ServiceUnavailable)
+    {
+        <p>@L("Service_Unavailable")</p>
+    }
+    else
+    {
+        <form asp-controller="Catalog" asp-action="CollectRun" method="post" class="collect-form">
+            <label for="catSelect">@L("Collect_Category")</label>
+            <select id="catSelect" name="cat" class="chip-select">
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Slug">@Mapper.CategoryTitle(c)</option>
+                }
+            </select>
+            <button class="btn btn-primary" type="submit"
+                    data-confirm="@L("Collect_Confirm")">
+                @L("Collect_Button")
+            </button>
+        </form>
+
+    }
+</section>

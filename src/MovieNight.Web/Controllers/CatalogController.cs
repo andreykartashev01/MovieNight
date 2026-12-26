@@ -8,30 +8,30 @@ namespace MovieNight.Web.Controllers;
 
 public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr) : Controller
 {
-    public async Task<IActionResult> Index(string? q, string? type, string? sort)
+    public async Task<IActionResult> Index(string? q, string? type, string? sort, string? cat)
     {
-        q ??= "";
-        type ??= "all";
-        sort ??= "popular";
+        q ??= ""; type ??= "all"; sort ??= "popular";
 
-        // "all" — это «без фильтра», API знает только movie | music | video
         var items = await api.GetItemsAsync(
             search: q,
             type: type == "all" ? null : type,
-            sort: sort);
+            sort: sort,
+            category: cat);
+
+        var categories = await api.GetCategoriesAsync() ?? [];
 
         if (items is null)
-        {
             return View(new CatalogVM
             {
                 ServiceUnavailable = true,
                 Query = q,
                 Type = type,
                 Sort = sort,
+                Cat = cat,
                 TypeChips = Mapper.TypeChips(type),
-                SortChips = Mapper.SortChips(sort)
+                SortChips = Mapper.SortChips(sort),
+                CategoryChips = Mapper.CategoryChips(categories, cat)
             });
-        }
 
         return View(new CatalogVM
         {
@@ -39,28 +39,34 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
             Query = q,
             Type = type,
             Sort = sort,
+            Cat = cat,
             TypeChips = Mapper.TypeChips(type),
             SortChips = Mapper.SortChips(sort),
+            CategoryChips = Mapper.CategoryChips(categories, cat),
             ResultsText = string.Format(sr["Results_Count"], items.Count)
         });
     }
 
+
     // ---------- Плейлисты: Музыка и Клипы ----------
 
-    public async Task<IActionResult> Music() => await PlaylistView("music", "Music_PageTitle");
+    public async Task<IActionResult> Music(string? cat) => await PlaylistView("music", "Music_PageTitle", cat);
 
-    public async Task<IActionResult> Clips() => await PlaylistView("video", "Clips_PageTitle");
+    public async Task<IActionResult> Clips(string? cat) => await PlaylistView("video", "Clips_PageTitle", cat);
 
-    private async Task<IActionResult> PlaylistView(string type, string titleKey)
+    private async Task<IActionResult> PlaylistView(string type, string titleKey, string? cat)
     {
-        var items = await api.GetItemsAsync(search: null, type: type, sort: "popular");
+        var items = await api.GetItemsAsync(search: null, type: type, sort: "popular", category: cat);
+        var categories = await api.GetCategoriesAsync() ?? [];
 
         return View("Playlist", new PlaylistVM
         {
             Title = sr[titleKey],
             IsVideo = type == "video",
             Tracks = items is null ? [] : items.Select(Mapper.ToCard).ToList(),
-            ServiceUnavailable = items is null
+            ServiceUnavailable = items is null,
+            CategoryChips = Mapper.CategoryChips(categories, cat),
+            Cat = cat
         });
     }
 
@@ -83,10 +89,25 @@ public class CatalogController(ApiClient api, IStringLocalizer<Localization> sr)
         return View(vm);
     }
 
-    [HttpGet("refresh")]
-    public async Task<IActionResult> Refresh(int count = 50)
+    // ---------- Сбор контента по категории ----------
+
+    [HttpGet("collect")]
+    public async Task<IActionResult> Collect()
     {
-        await api.RefreshAsync(count);
-        return RedirectToAction("Index");
+        var categories = await api.GetCategoriesAsync();
+        return View(new CollectVM { Categories = categories ?? [], ServiceUnavailable = categories is null });
+    }
+
+    [HttpPost("collect")]
+    public async Task<IActionResult> CollectRun(string cat)
+    {
+        if (string.IsNullOrWhiteSpace(cat)) return RedirectToAction("Collect");
+
+        var report = await api.CollectAsync(cat);
+        TempData["Collect_Report"] = report is null
+            ? sr["Collect_Failed"].Value
+            : string.Format(sr["Collect_Report"], report.Found, report.Added, report.Skipped);
+
+        return RedirectToAction("Index", new { cat });
     }
 }

@@ -1,5 +1,6 @@
 using MovieNight.Core.Models;
 using MovieNight.Web.Models;
+using System.Globalization;
 
 namespace MovieNight.Web.Services;
 
@@ -22,7 +23,8 @@ public static class Mapper
             : !string.IsNullOrEmpty(m.PlayerUrl) ? m.PlayerUrl
             : m.FileUrl,
 
-        DownloadUrl = m.DownloadLinks.Count > 0 ? m.DownloadLinks.First().Value : null
+        DownloadUrl = m.DownloadLinks.Count > 0 ? m.DownloadLinks.First().Value : null,
+        GenreLabels = CategoryLabels(m)   // ← добавить при создании CardVM
     };
 
     public static DetailsVM ToDetails(MediaItem m)
@@ -109,6 +111,14 @@ public static class Mapper
         };
     }
 
+    /// <summary>Подписи жанров карточки по текущей культуре (для бейджей).</summary>
+    public static List<string> CategoryLabels(Core.Models.MediaItem item) =>
+        item.Categories
+            .OrderBy(c => c.TitleEn)
+            .Select(c => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru"
+                ? c.Title : c.TitleEn)
+            .ToList();
+
     private static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s[1..];
 
     private static string NormalizeType(string? type)
@@ -155,6 +165,14 @@ public static class Mapper
 
         return null; // kp- и прочие префиксы — без эмбеда
     }
+
+    /// <summary>Подпись категории по культуре: ru — Title, остальные — TitleEn.</summary>
+    public static string CategoryTitle(Core.Models.CategoryDto c) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? c.Title : c.TitleEn;
+
+    public static List<CategoryChipVM> CategoryChips(
+        IEnumerable<Core.Models.CategoryDto> cats, string? active) =>
+        cats.Select(c => new CategoryChipVM(c.Slug, CategoryTitle(c), c.Slug == active)).ToList();
 
     private static string L(string key) => Loc.L(key);
 }

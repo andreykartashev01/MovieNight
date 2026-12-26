@@ -332,6 +332,16 @@ a {
     z-index: 2;
 }
 
+.chip-select {
+    margin-right: 8px;
+}
+
+.collect-report {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(120, 200, 120, .15);
+}
+
 .card:hover .card-hover,
 .card:focus-within .card-hover {
     opacity: 1;
@@ -355,12 +365,43 @@ a {
     transition: transform .12s, box-shadow .15s;
 }
 
-    .hover-btn:hover {
-        transform: scale(1.08);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
-    }
+.hover-btn:hover {
+    transform: scale(1.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+ }
 
+.card-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 8px;
+}
 
+.genre-badge {
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    background: rgba(0, 0, 0, .45);
+    color: #f2f2f7; /* как у .card-type: светлая надпись на тёмной плашке */
+}
+
+.genre-badge-sm {
+    font-size: 11px;
+    padding: 3px 8px;
+}
+
+.playlist-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.genre-badge-sm {
+    font-size: 11px;
+    padding: 3px 8px;
+}
 
 .card-rating {
     position: absolute;
@@ -810,10 +851,61 @@ a {
     font-size: .85rem;
 }
 
+/* Заголовок страницы «Медиа» — в масштабе остальных страниц */
+.page-head h1 {
+    font-size: 1.5rem;
+    margin-bottom: .2rem;
+}
 /* ---------- Подзаголовок страницы ---------- */
 .page-sub {
     color: var(--muted);
-    margin: -1rem 0 1.8rem;
+    margin: 1rem 0 1.8rem;
+}
+
+
+
+/* ---------- Страница «Медиа»: сбор контента ---------- */
+.collect-form {
+    display: flex;
+    gap: .6rem;
+    max-width: 560px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--surface2);
+    overflow: hidden;
+}
+
+    .collect-form .collect-select {
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        padding: .6rem 1.1rem;
+        font-size: .95rem;
+        cursor: pointer;
+    }
+
+        .collect-form .collect-select option {
+            background: var(--surface2); /* иначе выпадашка белеет в тёмной теме */
+            color: var(--text);
+        }
+
+    .collect-form .btn-search {
+        border-radius: 0 24px 24px 0;
+        padding: .6rem 1.6rem;
+    }
+
+.collect-hint {
+    color: var(--muted);
+    font-size: .88rem;
+    margin-top: .8rem;
+    max-width: 560px;
+}
+
+.collect-report + .collect-form {
+    margin-top: 1.2rem;
 }
 
 /* ---------- Адаптив ---------- */
@@ -1089,10 +1181,65 @@ a {
     border-radius: 10px;
 }
 
+/* ---------- Панель фильтров каталога ---------- */
+.filters-panel {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr; /* было 1fr 2fr — жанровая колонка поуже */
+    gap: 1rem;
+    align-items: start;
+    margin: 1.2rem 0;
+}
+
+.filters-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.filters-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .9rem 1.1rem;
+}
+
+.filters-col-title {
+    color: var(--muted);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: .55rem;
+}
+
+/* Чипы внутри боксов чуть компактнее, чтобы жанры умещались в ряд */
+.filters-box .chips {
+    margin-bottom: 0;
+    gap: .4rem;
+}
+
+.filters-box .chip {
+    font-size: .82rem;
+    padding: .3rem .8rem;
+}
+
 @media (max-width: 760px) {
     .mini-video {
         width: calc(100vw - 1.6rem);
         right: .8rem;
         bottom: .8rem;
+    }
+    .collect-form {
+        flex-wrap: wrap;
+        border-radius: 18px;
+    }
+    .collect-form .collect-select {
+        flex-basis: 100%;
+    }
+    .collect-form .btn-search {
+        border-radius: 0 0 18px 18px;
+        min-width: 100%;
+    }
+    .filters-panel {
+        grid-template-columns: 1fr;
     }
 }

@@ -245,5 +245,8 @@
 	<data name="Collect_Button" xml:space="preserve"><value>Собрать</value></data>
 	<data name="Collect_Report" xml:space="preserve"><value>Найдено {0}, добавлено {1}, пропущено {2}</value></data>
 
-
+    <data name="Filter_Type" xml:space="preserve"><value>Тип</value></data>
+	<data name="Filter_Sort" xml:space="preserve"><value>Сортировка</value></data>
+	<data name="Filter_Genres" xml:space="preserve"><value>Жанры</value></data>
+	
 </root>

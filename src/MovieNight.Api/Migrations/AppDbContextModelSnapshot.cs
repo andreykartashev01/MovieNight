@@ -22,6 +22,149 @@ namespace MovieNight.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CategoryMediaItem", b =>
+                {
+                    b.Property<int>("CategoriesId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MediaItemsId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CategoriesId", "MediaItemsId");
+
+                    b.HasIndex("MediaItemsId");
+
+                    b.ToTable("CategoryMediaItem");
+                });
+
+            modelBuilder.Entity("MovieNight.Core.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Slug = "rock",
+                            Title = "Рок",
+                            TitleEn = "Rock"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Slug = "pop",
+                            Title = "Поп",
+                            TitleEn = "Pop"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Slug = "classical",
+                            Title = "Классика",
+                            TitleEn = "Classical"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Slug = "electronic",
+                            Title = "Электро",
+                            TitleEn = "Electronic"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Slug = "jazz",
+                            Title = "Джаз",
+                            TitleEn = "Jazz"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Slug = "hiphop",
+                            Title = "Хип-хоп",
+                            TitleEn = "Hip-hop"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Slug = "soundtrack",
+                            Title = "Саундтрек",
+                            TitleEn = "Soundtrack"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Slug = "action",
+                            Title = "Боевик",
+                            TitleEn = "Action"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Slug = "comedy",
+                            Title = "Комедия",
+                            TitleEn = "Comedy"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Slug = "drama",
+                            Title = "Драма",
+                            TitleEn = "Drama"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Slug = "thriller",
+                            Title = "Триллер",
+                            TitleEn = "Thriller"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Slug = "scifi",
+                            Title = "Фантастика",
+                            TitleEn = "Sci-fi"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Slug = "documentary",
+                            Title = "Документальное",
+                            TitleEn = "Documentary"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Slug = "animation",
+                            Title = "Анимация",
+                            TitleEn = "Animation"
+                        });
+                });
+
             modelBuilder.Entity("MovieNight.Core.Models.MediaItem", b =>
                 {
                     b.Property<int>("Id")
@@ -131,6 +274,21 @@ namespace MovieNight.Api.Migrations
                     b.HasIndex("MediaItemId", "Status");
 
                     b.ToTable("TrackEntries", (string)null);
+                });
+
+            modelBuilder.Entity("CategoryMediaItem", b =>
+                {
+                    b.HasOne("MovieNight.Core.Models.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MovieNight.Core.Models.MediaItem", null)
+                        .WithMany()
+                        .HasForeignKey("MediaItemsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MovieNight.Core.Models.TrackEntry", b =>

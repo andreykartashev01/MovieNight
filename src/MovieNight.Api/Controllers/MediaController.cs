@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MovieNight.Api.Data;
 using MovieNight.Api.Services;
+using MovieNight.Core.Models;
 
 namespace MovieNight.Api.Controllers;
 
@@ -23,8 +25,8 @@ public class MediaController(AppDbContext db, IWebHostEnvironment env, SeedServi
     [HttpPost("Upload")]
     [RequestSizeLimit(210_000_000)]
     public async Task<IActionResult> Upload(
-    [FromForm] int mediaItemId,
-    [FromForm] IFormFile? file)
+        [FromForm] int mediaItemId,
+        [FromForm] IFormFile? file)
     {
         if (file is null || file.Length == 0 || file.Length > MaxFileBytes)
             return BadRequest();
@@ -46,6 +48,55 @@ public class MediaController(AppDbContext db, IWebHostEnvironment env, SeedServi
         item.DownloadLinks = new Dictionary<string, string>(item.DownloadLinks);
         await db.SaveChangesAsync();
         return Ok();
+    }
+
+    // Выборка каталога: поиск, тип, категория (сквозной жанр), сортировка
+    // "~/..." = маршрут от корня, без префикса "Media" от класса
+    [HttpGet("~/api/media")]
+    public async Task<IActionResult> Items(
+        [FromQuery] string? search, string? type, string? sort, string? category)
+    {
+        var query = db.MediaItems
+            .AsNoTracking()
+            .Include(i => i.Categories)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(i => i.Title.Contains(search) ||
+                (i.OriginalTitle != null && i.OriginalTitle.Contains(search)));
+
+        // веб присылает movie | music | video | series → Type_movie | Type_music | ...
+        if (!string.IsNullOrWhiteSpace(type))
+            query = query.Where(i => i.TypeKey == "Type_" + type);
+
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(i => i.Categories.Any(c => c.Slug == category));
+
+        query = sort switch
+        {
+            "new" => query.OrderByDescending(i => i.CreatedAt),
+            _ => query.OrderByDescending(i => i.Rating ?? 0) // popular
+        };
+
+        return Ok(await query.ToListAsync());
+    }
+
+    // Справочник жанров для чипов каталога и выпадашки на «Медиа»
+    [HttpGet("~/api/media/categories")]
+    public async Task<IActionResult> Categories()
+        => Ok(await db.Categories.AsNoTracking()
+            .OrderBy(c => c.TitleEn)
+            .Select(c => new CategoryDto(c.Id, c.Slug, c.Title, c.TitleEn))
+            .ToListAsync());
+
+    // Сбор контента по категории с Кинопоиска
+    [HttpPost("~/api/media/collect")]
+    public async Task<IActionResult> Collect(string? cat)
+    {
+        if (string.IsNullOrWhiteSpace(cat)) return BadRequest(new { error = "cat is required" });
+
+        var report = await seed.CollectByCategoryAsync(cat);
+        return Ok(report);
     }
 
     // Отдаёт файл "на проигрывание": inline + поддержка Range (перемотка в <video>/<audio>)
@@ -99,5 +150,4 @@ public class MediaController(AppDbContext db, IWebHostEnvironment env, SeedServi
         var added = await seed.RefreshNewMoviesAsync(count);
         return Ok(new { added });
     }
-
 }

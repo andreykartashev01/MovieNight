@@ -1,5 +1,6 @@
 using MovieNight.Core.Models;
 using MovieNight.Web.Services;
+using System.Globalization;
 
 namespace MovieNight.Web.Models;
 
@@ -15,7 +16,10 @@ public class CardVM
     public string DetailsUrl { get; set; } = "";
     public string? PosterUrl { get; set; }
     public string? PlayUrl { get; set; }
-    public string? DownloadUrl { get; set; }    
+    public string? DownloadUrl { get; set; }
+
+    /// <summary>Подписи жанров для бейджей на карточке (по текущей культуре).</summary>
+    public List<string> GenreLabels { get; set; } = [];
 }
 
 public class ChipVM
@@ -31,7 +35,7 @@ public class LinkVM
     public string Url { get; set; } = "";
 }
 
-public class CatalogVM
+/*public class CatalogVM
 {
     public List<CardVM> Cards { get; set; } = [];
     public string Query { get; set; } = "";
@@ -40,8 +44,10 @@ public class CatalogVM
     public List<ChipVM> TypeChips { get; set; } = [];
     public List<ChipVM> SortChips { get; set; } = [];
     public string ResultsText { get; set; } = "";
+    public string Cat { get; set; } = "";
+    public List<CategoryChipVM> CategoryChips { get; set; } = [];
     public bool ServiceUnavailable { get; set; }
-}
+}*/
 
 public class DetailsVM
 {

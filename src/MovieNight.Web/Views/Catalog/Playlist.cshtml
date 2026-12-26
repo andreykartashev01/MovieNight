@@ -47,6 +47,15 @@
                     <span class="playlist-num">@n</span>
                     <span class="playlist-name">@t.Title</span>
                     <span class="playlist-meta">@t.MetaText</span>
+                    @if (t.GenreLabels.Count > 0)
+                    {
+                        <span class="playlist-genres">
+                            @foreach (var g in t.GenreLabels)
+                            {
+                                <span class="genre-badge genre-badge-sm">@g</span>
+                            }
+                        </span>
+                    }
                     <a class="btn btn-ghost btn-small" href="@t.DetailsUrl">@L("Playlist_Open")</a>
                 </li>
             }

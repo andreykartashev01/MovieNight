@@ -71,6 +71,7 @@
             <a href="/Catalog/Music" class="@(isMusic ? "active" : "")">@L("Nav_Music")</a>
             <a href="/Catalog/Clips" class="@(isClips ? "active" : "")">@L("Nav_Clips")</a>
             <a href="/Lists" class="@(path.StartsWith("/lists") ? "active" : "")">@L("Nav_Lists")</a>
+            <a href="/Media" class="@(path.StartsWith("/media") ? "active" : "")">@L("Nav_Collect")</a>
         </nav>
 
         <form class="search" action="/Catalog" method="get">
@@ -85,7 +86,8 @@
             <a href="/Home/SetLanguage?culture=ru&returnUrl=@returnUrl">RU</a>
             <span class="lang-sep">|</span>
             <a href="/Home/SetLanguage?culture=en&returnUrl=@returnUrl">EN</a>
-        </div>
+        </div>     
+            
     </header>
 
     <!-- Панель выбора темы и палитры -->

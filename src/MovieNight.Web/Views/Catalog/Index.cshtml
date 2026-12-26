@@ -5,42 +5,80 @@
 }
 
 <section class="hero">
+    @if (TempData["Collect_Report"] is string rep)
+    {
+        <div class="collect-report">@rep</div>
+    }
     <h1>@L("Catalog_Title")</h1>
     <p class="hero-sub">@L("Catalog_Subtitle")</p>
 </section>
 
-@* Поиск-капсула: сохраняем type и sort при вводе запроса *@
+@* Поиск-капсула: сохраняем type, sort и cat при вводе запроса *@
 <form asp-action="Index" method="get" class="searchbar">
     <input type="text" name="q" value="@Model.Query"
            placeholder="@L("Search_Placeholder")" autocomplete="off" />
     <input type="hidden" name="type" value="@Model.Type" />
     <input type="hidden" name="sort" value="@Model.Sort" />
+    <input type="hidden" name="cat" value="@Model.Cat" />
     <button type="submit" class="btn btn-primary btn-search">@L("Search_Button")</button>
 </form>
 
-@* Чипы типов: movie | music | video | all *@
-<div class="chips">
-    @foreach (var t in Model.TypeChips)
-    {
-        <a asp-action="Index"
-           asp-route-q="@Model.Query"
-           asp-route-type="@t.Value"
-           asp-route-sort="@Model.Sort"
-           class="chip @(t.Active ? "chip-active" : null)">@t.Label</a>
-    }
+@* Панель фильтров: слева тип и сортировка, справа жанры *@
+<div class="filters-panel">
+    <div class="filters-left">
+        <div class="filters-box">
+            <div class="filters-col-title">@L("Filter_Type")</div>
+            <div class="chips">
+                @foreach (var t in Model.TypeChips)
+                {
+                    <a asp-action="Index"
+                       asp-route-q="@Model.Query"
+                       asp-route-type="@t.Value"
+                       asp-route-sort="@Model.Sort"
+                       asp-route-cat="@Model.Cat"
+                       class="chip @(t.Active ? "chip-active" : null)">@t.Label</a>
+                }
+            </div>
+        </div>
+
+        <div class="filters-box">
+            <div class="filters-col-title">@L("Filter_Sort")</div>
+            <div class="chips">
+                @foreach (var s in Model.SortChips)
+                {
+                    <a asp-action="Index"
+                       asp-route-q="@Model.Query"
+                       asp-route-type="@Model.Type"
+                       asp-route-sort="@s.Value"
+                       asp-route-cat="@Model.Cat"
+                       class="chip @(s.Active ? "chip-active" : null)">@s.Label</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="filters-box">
+        <div class="filters-col-title">@L("Filter_Genres")</div>
+        <div class="chips">
+            <a asp-action="Index"
+               asp-route-q="@Model.Query"
+               asp-route-type="@Model.Type"
+               asp-route-sort="@Model.Sort"
+               asp-route-cat=""
+               class="chip @(string.IsNullOrEmpty(Model.Cat) ? "chip-active" : null)">@L("Filter_All")</a>
+            @foreach (var c in Model.CategoryChips)
+            {
+                <a asp-action="Index"
+                   asp-route-q="@Model.Query"
+                   asp-route-type="@Model.Type"
+                   asp-route-sort="@Model.Sort"
+                   asp-route-cat="@(c.Active ? "" : c.Slug)"
+                   class="chip @(c.Active ? "chip-active" : null)">@c.Label</a>
+            }
+        </div>
+    </div>
 </div>
 
-@* Чипы сортировки *@
-<div class="chips">
-    @foreach (var s in Model.SortChips)
-    {
-        <a asp-action="Index"
-           asp-route-q="@Model.Query"
-           asp-route-type="@Model.Type"
-           asp-route-sort="@s.Value"
-           class="chip @(s.Active ? "chip-active" : null)">@s.Label</a>
-    }
-</div>
 
 @if (Model.ServiceUnavailable)
 {
@@ -95,7 +133,7 @@ else
                             {
                                 <span class="hover-btn hover-dl" role="button" tabindex="0"
                                       data-url="@c.DownloadUrl" data-title="@c.Title"
-                                      title="@L("Card_Download")">⬇</span>                                
+                                      title="@L("Card_Download")">⬇</span>
                             }
                         </span>
                     }
@@ -104,6 +142,17 @@ else
                 <div class="card-body">
                     <h3>@c.Title</h3>
                     <div class="card-meta">@c.MetaText</div>
+
+                    @if (c.GenreLabels.Count > 0)
+                    {
+                        <div class="card-genres">
+                            @foreach (var g in c.GenreLabels)
+                            {
+                                <span class="genre-badge">@g</span>
+                            }
+                        </div>
+                    }
+
                     @if (!string.IsNullOrEmpty(c.ShortDescription))
                     {
                         <p class="card-desc">@c.ShortDescription</p>

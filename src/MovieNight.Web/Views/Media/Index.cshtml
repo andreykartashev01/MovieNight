@@ -1,0 +1,29 @@
+﻿@model List<MovieNight.Core.Models.CategoryDto>
+@{
+    ViewData["Title"] = "Сбор контента";
+}
+
+<div class="page-head">
+    <h1>Сбор контента</h1>
+    <p class="page-sub">Наполни каталог карточками выбранного жанра с Кинопоиска</p>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.Status as string))
+{
+    <div class="collect-report">@ViewBag.Status</div>
+}
+
+<form asp-controller="Media" asp-action="Collect" method="post" class="collect-form">
+    <select name="cat" required class="collect-select">
+        <option value="">— выберите жанр —</option>
+        @foreach (var c in Model)
+        {
+            <option value="@c.Slug">@c.Title (@c.TitleEn)</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary btn-search">Собрать</button>
+</form>
+
+<p class="collect-hint">
+    Уже существующие карточки пропустятся — сбор можно запускать повторно.
+</p>
